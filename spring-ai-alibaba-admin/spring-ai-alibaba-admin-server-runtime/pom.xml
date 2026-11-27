@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
@@ -10,12 +10,6 @@
     <artifactId>spring-ai-alibaba-admin-server-runtime</artifactId>
     <name>Spring AI Alibaba Admin Server Runtime</name>
     <description>Runtime for running apps developed on admin server admin.</description>
-    <url>https://github.com/alibaba/spring-ai-alibaba</url>
-    <scm>
-        <connection>git://github.com/alibaba/spring-ai-alibaba.git</connection>
-        <developerConnection>git@github.com:alibaba/spring-ai-alibaba.git</developerConnection>
-        <url>https://github.com/alibaba/spring-ai-alibaba</url>
-    </scm>
     <dependencies>
         <dependency>
             <groupId>tools.jackson.core</groupId>
@@ -54,4 +48,27 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+    <url>https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/v2.1.0.0-jdk25-preview-20261128</url>
+    <licenses>
+        <license>
+            <name>Apache 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+    <developers>
+        <developer>
+            <id>chickenlj</id>
+            <name>Jun Liu</name>
+            <email>ken.lj.hz@gmail.com</email>
+            <organization>Alibaba Cloud</organization>
+            <organizationUrl>https://aliyun.com</organizationUrl>
+        </developer>
+    </developers>
+    <scm>
+        <connection>scm:git:https://github.com/yudaocode/yudao-spring-ai-alibaba.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/yudaocode/yudao-spring-ai-alibaba.git</developerConnection>
+        <url>https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/v2.1.0.0-jdk25-preview-20261128</url>
+        <tag>v2.1.0.0-jdk25-preview-20261128</tag>
+    </scm>
 </project>
