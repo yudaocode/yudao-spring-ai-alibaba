@@ -9,6 +9,20 @@
 
 # yudao-spring-ai-alibaba
 
+## Maven 最新发布（2026-11-28）
+
+导入 `cn.iocoder.spring-ai-alibaba:spring-ai-alibaba-bom` 时按宿主选择版本。
+
+| 分支 | 目标环境 | 版本 | Maven 仓库 |
+| --- | --- | --- | --- |
+| `main` | Boot 4.2.0／JDK 17、25 | `2.1.0.0-jdk25-preview-20261128` | [Central](https://repo.maven.apache.org/maven2/cn/iocoder/spring-ai-alibaba/spring-ai-alibaba-bom/2.1.0.0-jdk25-preview-20261128/spring-ai-alibaba-bom-2.1.0.0-jdk25-preview-20261128.pom) · [阿里云](https://maven.aliyun.com/repository/public/cn/iocoder/spring-ai-alibaba/spring-ai-alibaba-bom/2.1.0.0-jdk25-preview-20261128/spring-ai-alibaba-bom-2.1.0.0-jdk25-preview-20261128.pom) |
+| `main-jdk17` | Boot 3.5.15／JDK 17、25 | `2.1.0.0-jdk17-preview-20261128` | [Central](https://repo.maven.apache.org/maven2/cn/iocoder/spring-ai-alibaba/spring-ai-alibaba-bom/2.1.0.0-jdk17-preview-20261128/spring-ai-alibaba-bom-2.1.0.0-jdk17-preview-20261128.pom) · [阿里云](https://maven.aliyun.com/repository/public/cn/iocoder/spring-ai-alibaba/spring-ai-alibaba-bom/2.1.0.0-jdk17-preview-20261128/spring-ai-alibaba-bom-2.1.0.0-jdk17-preview-20261128.pom) |
+| `main-jdk8` | Boot 2.7.18／JDK 8 | `2.1.0.0-jdk8-preview-20261128` | [Central](https://repo.maven.apache.org/maven2/cn/iocoder/spring-ai-alibaba/spring-ai-alibaba-bom/2.1.0.0-jdk8-preview-20261128/spring-ai-alibaba-bom-2.1.0.0-jdk8-preview-20261128.pom) · [阿里云](https://maven.aliyun.com/repository/public/cn/iocoder/spring-ai-alibaba/spring-ai-alibaba-bom/2.1.0.0-jdk8-preview-20261128/spring-ai-alibaba-bom-2.1.0.0-jdk8-preview-20261128.pom) |
+
+主 BOM 管理 Graph 和 extensions。需要单独导入扩展 BOM 时，使用 `cn.iocoder.spring-ai-alibaba:spring-ai-alibaba-extensions-bom:1.1.2.2-jdk25-20261128`。 [扩展 BOM](https://repo.maven.apache.org/maven2/cn/iocoder/spring-ai-alibaba/spring-ai-alibaba-extensions-bom/1.1.2.2-jdk25-20261128/spring-ai-alibaba-extensions-bom-1.1.2.2-jdk25-20261128.pom)
+
+本分支的构建提交和变更记录见 [Git tag](https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/v2.1.0.0-jdk25-preview-20261128) · [主 BOM tag](https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/v2.1.0.0-jdk25-preview-20261128-bom) 与 [CHANGELOG-YUDAO.md](CHANGELOG-YUDAO.md)。
+
 yudao-spring-ai-alibaba 是 [Spring AI Alibaba](https://github.com/alibaba/spring-ai-alibaba) 的芋道社区兼容维护版本，并非官方发布。补齐 **Spring AI 2.x** 的 API 和依赖适配，让 **Spring Boot 2.x、Spring Boot 3.x、Spring Boot 4.x** 项目选择对应兼容版本。
 
 ## 仓库与版本线
@@ -20,15 +34,15 @@ yudao-spring-ai-alibaba 是 [Spring AI Alibaba](https://github.com/alibaba/sprin
 
 | 分支 | 已验证 Spring Boot | 运行 JDK | 源码开发版本 | Maven Central |
 | --- | --- | --- | --- | --- |
-| [`main`](https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/main) | 4.2.0 | 17+（业务消费使用25） | `2.1.0.0-jdk25-SNAPSHOT` | [1.1.2.2-jdk25-20261119](https://central.sonatype.com/artifact/cn.iocoder.spring-ai-alibaba/spring-ai-alibaba-bom/1.1.2.2-jdk25-20261119) |
-| [`main-jdk17`](https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/main-jdk17) | 3.5.15 | 17+ | `1.1.2.2-jdk17-SNAPSHOT` | [1.1.2.2-jdk17-20261119](https://central.sonatype.com/artifact/cn.iocoder.spring-ai-alibaba/spring-ai-alibaba-bom/1.1.2.2-jdk17-20261119) |
-| [`main-jdk8`](https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/main-jdk8) | 2.7.18 | 8+ | `1.1.2.2-jdk8-SNAPSHOT` | [1.1.2.2-jdk8-20261119](https://central.sonatype.com/artifact/cn.iocoder.spring-ai-alibaba/spring-ai-alibaba-bom/1.1.2.2-jdk8-20261119) |
+| [`main`](https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/main) | 4.2.0 | 17+（业务消费使用25） | `2.1.0.0-jdk25-SNAPSHOT` | [2.1.0.0-jdk25-preview-20261128](https://central.sonatype.com/artifact/cn.iocoder.spring-ai-alibaba/spring-ai-alibaba-bom/2.1.0.0-jdk25-preview-20261128) |
+| [`main-jdk17`](https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/main-jdk17) | 3.5.15 | 17+ | `1.1.2.2-jdk17-SNAPSHOT` | [2.1.0.0-jdk17-preview-20261128](https://central.sonatype.com/artifact/cn.iocoder.spring-ai-alibaba/spring-ai-alibaba-bom/2.1.0.0-jdk17-preview-20261128) |
+| [`main-jdk8`](https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/main-jdk8) | 2.7.18 | 8+ | `1.1.2.2-jdk8-SNAPSHOT` | [2.1.0.0-jdk8-preview-20261128](https://central.sonatype.com/artifact/cn.iocoder.spring-ai-alibaba/spring-ai-alibaba-bom/2.1.0.0-jdk8-preview-20261128) |
 
 版本保留上游源码基线编号，以 JDK 路线隔离 Boot 依赖；发布时追加北京时间日期，不增加同日序号。当前分支：**`main`**。
 
-Maven groupId 为 **`cn.iocoder.spring-ai-alibaba`**，artifactId 和 Java 包名沿用官方。同一个应用只选择一条版本线，同一项目的模块使用同一版本；替换已有依赖时，也要移除对应官方 groupId 下的同类模块，避免重复类。
+Maven groupId 为 **`cn.iocoder.spring-ai-alibaba`**，artifactId 和 Java 包名沿用官方。同一个应用只选择一条版本线，扩展模块的版本由 BOM 管理；替换已有依赖时，也要移除对应官方 groupId 下的同类模块，避免重复类。
 
-Boot 4 / JDK 25 路线已发布 [1.1.2.2-jdk25-20261119](https://central.sonatype.com/artifact/cn.iocoder.spring-ai-alibaba/spring-ai-alibaba-bom/1.1.2.2-jdk25-20261119)，搭配 Spring AI `2.1.0-jdk25-preview-20261119`。公开制品包含 DashScope starter、Graph 和 Admin Runtime/Core。AgentScope starter、runtime-sandbox 与独立 Admin Start 可从源码构建。 发布版本按 `官方版本[-jdk数字][-preview]-YYYYMMDD` 命名；共用制品省略 JDK，未发布上游基线增加 preview，无同日序号。
+Boot 4 / JDK 25 路线已发布 [2.1.0.0-jdk25-preview-20261128](https://central.sonatype.com/artifact/cn.iocoder.spring-ai-alibaba/spring-ai-alibaba-bom/2.1.0.0-jdk25-preview-20261128)，搭配 Spring AI `2.1.1-jdk25-preview-20261128`。公开制品包含 DashScope starter、Graph 和 Admin Runtime/Core。AgentScope starter、runtime-sandbox 与独立 Admin Start 可从源码构建。 发布版本按 `官方版本[-jdk数字][-preview]-YYYYMMDD` 命名；共用制品省略 JDK，未发布上游基线增加 preview，无同日序号。
 
 ## 如何使用
 
@@ -40,18 +54,18 @@ cd yudao-spring-ai-alibaba
 bash ./mvnw -DskipTests -Dmaven.javadoc.skip=true install
 ```
 
-宿主保留自己的 Spring Boot parent/BOM，导入两份兼容 BOM，再引入 DashScope starter：
+保留应用原有的 Spring Boot parent 或 BOM，导入匹配版本的 Spring AI 和 Alibaba BOM，再引入 DashScope starter：
 
 ```xml
 <properties>
-    <yudao-spring-ai-alibaba.version>1.1.2.2-jdk25-20261119</yudao-spring-ai-alibaba.version>
+    <yudao-spring-ai-alibaba.version>2.1.0.0-jdk25-preview-20261128</yudao-spring-ai-alibaba.version>
 </properties>
 <dependencyManagement>
     <dependencies>
         <dependency>
             <groupId>cn.iocoder.spring-ai</groupId>
             <artifactId>spring-ai-bom</artifactId>
-            <version>2.1.0-jdk25-preview-20261119</version>
+            <version>2.1.1-jdk25-preview-20261128</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -89,7 +103,7 @@ spring:
 下方逐字保留官方项目原始 README，其中的官方 Maven 坐标和发布状态仅针对上游项目；使用本兼容版时，以本节坐标、版本线和支持范围为准。
 
 Admin runtime DTO/JSON 工具库已接入当前版本线：在现有 Alibaba BOM 下添加 `cn.iocoder.spring-ai-alibaba:spring-ai-alibaba-admin-server-runtime`。
-发布版本为 `1.1.2.2-jdk25-20261119`。源码开发版本为 `2.1.0.0-jdk25-SNAPSHOT`。Java 包名为 `com.alibaba.cloud.ai.studio.runtime.*`。
+发布版本为 `1.1.2.2-jdk25-20261128`。源码开发版本为 `2.1.0.0-jdk25-SNAPSHOT`。Java 包名为 `com.alibaba.cloud.ai.studio.runtime.*`。
 上一检查点完整25模块构建在原生JDK17通过1913项测试，零失败/错误、288项条件跳过；三路线安装包在Boot2/JDK8、Boot3/4×JDK17/25均完成真实HTTP文本/多模态验证。
 Boot4已补Jackson3转换器适配，Boot2/3继续使用Jackson2。Boot3/4 的 Core 类库已纳入默认构建；Start 已纳入默认构建。Boot2 的 Core/JS/Python 也已完成Java8类库检查点，本批不代表完整管理平台可部署。
 依赖示例、验证命令和边界见 [Admin runtime 使用说明](spring-ai-alibaba-admin/spring-ai-alibaba-admin-server-runtime/README-COMPATIBILITY.md)。
