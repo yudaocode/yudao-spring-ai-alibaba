@@ -4,7 +4,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.5.7</version>
+		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>cn.iocoder.spring-ai-alibaba</groupId>
@@ -12,19 +12,6 @@
 	<version>0.0.1-SNAPSHOT</version>
 	<name>Examples::DeepResearch</name>
 	<description>DeepResearch example for Spring AI Alibaba Agent Framework.</description>
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
 
 	<properties>
 		<java.version>17</java.version>
@@ -68,6 +55,10 @@
 		<dependency>
 			<groupId>cn.iocoder.spring-ai-alibaba</groupId>
 			<artifactId>spring-ai-alibaba-starter-dashscope</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>cn.iocoder.spring-ai-alibaba</groupId>
+			<artifactId>spring-ai-alibaba-dashscope</artifactId>
 		</dependency>
 
 		<dependency>

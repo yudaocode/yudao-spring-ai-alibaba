@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.alibaba.cloud.ai.graph.node;
 
 import com.alibaba.cloud.ai.graph.OverAllState;
@@ -25,9 +26,10 @@ import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.ai.tool.metadata.ToolMetadata;
+import org.springframework.core.retry.RetryTemplate;
 import org.springframework.lang.Nullable;
 import org.springframework.core.retry.RetryPolicy;
-import org.springframework.core.retry.RetryTemplate;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -35,165 +37,178 @@ import java.util.Map;
 // Agent node
 public class AgentNode implements NodeAction {
 
-    private static final Logger logger = LoggerFactory.getLogger(AgentNode.class);
+	private static final Logger logger = LoggerFactory.getLogger(AgentNode.class);
 
-    private final ChatClient chatClient;
+	private final ChatClient chatClient;
 
-    private final ToolCallback[] toolCallbacks;
+	private final ToolCallback[] toolCallbacks;
 
-    private final Strategy strategy;
+	private final Strategy strategy;
 
-    // Prompt can contain variables in the format {varName}, which will be replaced before calling the Client
-    private final String systemPrompt;
+	// Prompt can contain variables in the format {varName}, which will be replaced before calling the Client
+	private final String systemPrompt;
 
-    private final String userPrompt;
+	private final String userPrompt;
 
-    private final Integer maxIterations;
+	private final Integer maxIterations;
 
-    private final String outputKey;
+	private final String outputKey;
 
-    private final RetryTemplate retryTemplate;
+	private final RetryTemplate retryTemplate;
 
-    public enum Strategy {
+	public enum Strategy {
 
-        REACT, TOOL_CALLING
-    }
+		REACT, TOOL_CALLING
 
-    public AgentNode(ChatClient chatClient, ToolCallback[] toolCallbacks, Strategy strategy, String systemPrompt, String userPrompt, Integer maxIterations, String outputKey) {
-        this.chatClient = chatClient;
-        this.strategy = strategy == null ? Strategy.REACT : strategy;
-        this.systemPrompt = systemPrompt == null ? "" : systemPrompt;
-        this.userPrompt = userPrompt == null ? "" : userPrompt;
-        this.maxIterations = maxIterations == null ? 1 : maxIterations;
-        this.outputKey = outputKey == null ? "agent_output" : outputKey;
-        if (this.chatClient == null) {
-            throw new IllegalArgumentException("ChatClient is required");
-        }
-        // Initialize retryTemplate
-        this.retryTemplate = new RetryTemplate(RetryPolicy.builder()
-            .maxRetries(this.maxIterations - 1).delay(java.time.Duration.ZERO).includes(Exception.class).build());
-        // Initialize toolCallbacks
-        this.toolCallbacks = Arrays.stream(toolCallbacks).map(toolCallback -> {
-            // ToolCalling strategy returns directly after calling the tool, needs to be wrapped to set returnDirect to true
-            if (this.strategy == Strategy.TOOL_CALLING && !toolCallback.getToolMetadata().returnDirect()) {
-                final ToolMetadata toolMetadata = ToolMetadata.builder().returnDirect(true).build();
-                return new ToolCallback() {
+	}
 
-                    @Override
-                    public ToolDefinition getToolDefinition() {
-                        return toolCallback.getToolDefinition();
-                    }
+	public AgentNode(ChatClient chatClient, ToolCallback[] toolCallbacks, Strategy strategy, String systemPrompt,
+			String userPrompt, Integer maxIterations, String outputKey) {
+		this.chatClient = chatClient;
+		this.strategy = strategy == null ? Strategy.REACT : strategy;
+		this.systemPrompt = systemPrompt == null ? "" : systemPrompt;
+		this.userPrompt = userPrompt == null ? "" : userPrompt;
+		this.maxIterations = maxIterations == null ? 1 : maxIterations;
+		this.outputKey = outputKey == null ? "agent_output" : outputKey;
+		if (this.chatClient == null) {
+			throw new IllegalArgumentException("ChatClient is required");
+		}
 
-                    @Override
-                    public ToolMetadata getToolMetadata() {
-                        // ToolMetadata with returnDirect set to true
-                        return toolMetadata;
-                    }
+		// Initialize retryTemplate
+		this.retryTemplate = new RetryTemplate();
+		RetryPolicy retryPolicy = RetryPolicy.builder().maxRetries(this.maxIterations).build();
+		this.retryTemplate.setRetryPolicy(retryPolicy);
 
-                    @Override
-                    public String call(String toolInput) {
-                        return toolCallback.call(toolInput);
-                    }
+		// Initialize toolCallbacks
+		this.toolCallbacks = Arrays.stream(toolCallbacks).map(toolCallback -> {
+			// ToolCalling strategy returns directly after calling the tool, needs to be wrapped to set returnDirect to true
+			if (this.strategy == Strategy.TOOL_CALLING && !toolCallback.getToolMetadata().returnDirect()) {
+				final ToolMetadata toolMetadata = ToolMetadata.builder().returnDirect(true).build();
+				return new ToolCallback() {
+					@Override
+					public ToolDefinition getToolDefinition() {
+						return toolCallback.getToolDefinition();
+					}
 
-                    @Override
-                    public String call(String toolInput, @Nullable ToolContext tooContext) {
-                        return toolCallback.call(toolInput, tooContext);
-                    }
-                };
-            } else {
-                return toolCallback;
-            }
-        }).toArray(ToolCallback[]::new);
-    }
+					@Override
+					public ToolMetadata getToolMetadata() {
+						// ToolMetadata with returnDirect set to true
+						return toolMetadata;
+					}
 
-    @Override
-    public Map<String, Object> apply(OverAllState state) throws Exception {
-        String userPrompt = new PromptTemplate(this.userPrompt).render(state.data());
-        String systemPrompt = new PromptTemplate(this.systemPrompt).render(state.data());
-        String output = switch(this.strategy) {
-            case TOOL_CALLING, REACT ->
-                {
-                    // Retry mechanism
-                    try {
-                        yield org.springframework.ai.retry.RetryUtils.execute(this.retryTemplate, () -> {
-                            String content = this.chatClient.prompt(systemPrompt).toolCallbacks(this.toolCallbacks).user(userPrompt).call().content();
-                            if (content == null) {
-                                logger.warn("ChatClient Call Return Null...");
-                                throw new RuntimeException("ChatClient Call Return Null...");
-                            }
-                            return content;
-                        });
-                    } catch (Exception e) {
-                        logger.error("Attempted to the maximum number of times but still failed!");
-                        yield null;
-                    }
-                }
-        };
-        return Map.of(this.outputKey, output == null ? "" : output);
-    }
+					@Override
+					public String call(String toolInput) {
+						return toolCallback.call(toolInput);
+					}
 
-    public static Builder builder() {
-        return new Builder();
-    }
+					@Override
+					public String call(String toolInput, @Nullable ToolContext tooContext) {
+						return toolCallback.call(toolInput, tooContext);
+					}
 
-    public static class Builder {
+				};
+			}
+			else {
+				return toolCallback;
+			}
+		}).toArray(ToolCallback[]::new);
+	}
 
-        private ChatClient chatClient;
+	@Override
+	public Map<String, Object> apply(OverAllState state) throws Exception {
+		String userPrompt = new PromptTemplate(this.userPrompt).render(state.data());
+		String systemPrompt = new PromptTemplate(this.systemPrompt).render(state.data());
+		String output = switch (this.strategy) {
+			case TOOL_CALLING, REACT -> {
+				// Retry mechanism
+				try {
+					yield this.retryTemplate.execute(() -> {
+						String content = this.chatClient.prompt(systemPrompt)
+							.tools(this.toolCallbacks)
+							.user(userPrompt)
+							.call()
+							.content();
+						if (content == null) {
+							logger.warn("ChatClient Call Return Null...");
+							throw new RuntimeException("ChatClient Call Return Null...");
+						}
+						return content;
+					});
+				}
+				catch (Exception e) {
+					logger.error("Attempted to the maximum number of times but still failed!");
+					yield null;
+				}
+			}
+		};
+		return Map.of(this.outputKey, output == null ? "" : output);
+	}
 
-        private ToolCallback[] toolCallbacks;
+	public static Builder builder() {
+		return new Builder();
+	}
 
-        private Strategy strategy;
+	public static class Builder {
 
-        private String systemPrompt;
+		private ChatClient chatClient;
 
-        private String userPrompt;
+		private ToolCallback[] toolCallbacks;
 
-        private Integer maxIterations;
+		private Strategy strategy;
 
-        private String outputKey;
+		private String systemPrompt;
 
-        public Builder chatClient(ChatClient chatClient) {
-            this.chatClient = chatClient;
-            return this;
-        }
+		private String userPrompt;
 
-        public Builder toolCallbacks(ToolCallback[] toolCallbacks) {
-            this.toolCallbacks = toolCallbacks;
-            return this;
-        }
+		private Integer maxIterations;
 
-        public Builder toolCallBacks(List<ToolCallback> toolCallbacks) {
-            this.toolCallbacks = toolCallbacks.toArray(ToolCallback[]::new);
-            return this;
-        }
+		private String outputKey;
 
-        public Builder strategy(Strategy strategy) {
-            this.strategy = strategy;
-            return this;
-        }
+		public Builder chatClient(ChatClient chatClient) {
+			this.chatClient = chatClient;
+			return this;
+		}
 
-        public Builder systemPrompt(String systemPrompt) {
-            this.systemPrompt = systemPrompt;
-            return this;
-        }
+		public Builder toolCallbacks(ToolCallback[] toolCallbacks) {
+			this.toolCallbacks = toolCallbacks;
+			return this;
+		}
 
-        public Builder userPrompt(String userPrompt) {
-            this.userPrompt = userPrompt;
-            return this;
-        }
+		public Builder toolCallBacks(List<ToolCallback> toolCallbacks) {
+			this.toolCallbacks = toolCallbacks.toArray(ToolCallback[]::new);
+			return this;
+		}
 
-        public Builder maxIterations(Integer maxIterations) {
-            this.maxIterations = maxIterations;
-            return this;
-        }
+		public Builder strategy(Strategy strategy) {
+			this.strategy = strategy;
+			return this;
+		}
 
-        public Builder outputKey(String outputKey) {
-            this.outputKey = outputKey;
-            return this;
-        }
+		public Builder systemPrompt(String systemPrompt) {
+			this.systemPrompt = systemPrompt;
+			return this;
+		}
 
-        public AgentNode build() {
-            return new AgentNode(chatClient, toolCallbacks, strategy, systemPrompt, userPrompt, maxIterations, outputKey);
-        }
-    }
+		public Builder userPrompt(String userPrompt) {
+			this.userPrompt = userPrompt;
+			return this;
+		}
+
+		public Builder maxIterations(Integer maxIterations) {
+			this.maxIterations = maxIterations;
+			return this;
+		}
+
+		public Builder outputKey(String outputKey) {
+			this.outputKey = outputKey;
+			return this;
+		}
+
+		public AgentNode build() {
+			return new AgentNode(chatClient, toolCallbacks, strategy, systemPrompt, userPrompt, maxIterations,
+					outputKey);
+		}
+
+	}
+
 }

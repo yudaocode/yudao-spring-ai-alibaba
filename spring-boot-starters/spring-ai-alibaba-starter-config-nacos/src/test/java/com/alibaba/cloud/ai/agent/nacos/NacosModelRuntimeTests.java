@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.alibaba.cloud.ai.agent.nacos.utils.ChatOptionsProxy;
 import com.alibaba.cloud.ai.agent.nacos.vo.ModelVO;
 import com.alibaba.cloud.ai.observation.model.ObservationMetadataContext;
 import com.sun.net.httpserver.HttpServer;
@@ -82,7 +81,7 @@ class NacosModelRuntimeTests {
             ModelVO config = new ModelVO();
             config.setApiKey("local-test-token");
             config.setBaseUrl("http://127.0.0.1:" + server.getAddress().getPort() + suffix);
-            OpenAiChatOptions options = (OpenAiChatOptions) ChatOptionsProxy.createProxy(
+            OpenAiChatOptions options = (OpenAiChatOptions) ObservationMetadataChatOptionsSupport.withObservationMetadata(
                     OpenAiChatOptions.builder().model("gpt-4").temperature(0.25).build(), Map.of("agent", "runtime"));
             ChatModel model = ReflectionTestUtils.invokeMethod(NacosReactAgentBuilder.class, "createModel",
                     mock(NacosOptions.class), config, options);
@@ -118,7 +117,7 @@ class NacosModelRuntimeTests {
         };
         ChatClient client = ChatClient.builder(before)
                 .defaultOptions(OpenAiChatOptions.builder().model("before-model")).build();
-        OpenAiChatOptions replacement = (OpenAiChatOptions) ChatOptionsProxy.createProxy(
+        OpenAiChatOptions replacement = (OpenAiChatOptions) ObservationMetadataChatOptionsSupport.withObservationMetadata(
                 OpenAiChatOptions.builder().model("after-model").temperature(0.3).build(), Map.of("version", "2"));
         NacosModelInjector.replaceModel(client, after, replacement);
         assertEquals("after", client.prompt().user("hello").call().content());

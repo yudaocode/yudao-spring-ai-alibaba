@@ -15,6 +15,10 @@
  */
 package com.alibaba.cloud.ai.graph;
 
+import com.alibaba.cloud.ai.graph.action.AsyncMultiCommandAction;
+import com.alibaba.cloud.ai.graph.action.MultiCommand;
+import com.alibaba.cloud.ai.graph.action.Send;
+import com.alibaba.cloud.ai.graph.internal.node.ParallelNode;
 import com.alibaba.cloud.ai.graph.action.AsyncNodeAction;
 import com.alibaba.cloud.ai.graph.state.strategy.AppendStrategy;
 import com.alibaba.cloud.ai.graph.state.strategy.ReplaceStrategy;
@@ -22,17 +26,24 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Sinks;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.time.Duration;
 
 import static com.alibaba.cloud.ai.graph.StateGraph.END;
 import static com.alibaba.cloud.ai.graph.StateGraph.START;
 import static com.alibaba.cloud.ai.graph.action.AsyncNodeAction.node_async;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -44,6 +55,107 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class StateGraphParallelTest {
 
 	private static final Logger log = LoggerFactory.getLogger(StateGraphParallelTest.class);
+
+	@Test
+	void advancesAsyncBranchesOnTheSameSingleThreadExecutor() throws Exception {
+		var executor = Executors.newSingleThreadExecutor();
+		try {
+			var graph = new StateGraph()
+					.addNode("left", (state, config) -> CompletableFuture.supplyAsync(
+							() -> Map.<String, Object>of("left", true), executor))
+					.addNode("right", (state, config) -> CompletableFuture.supplyAsync(
+							() -> Map.<String, Object>of("right", true), executor))
+					.addEdge(START, "left").addEdge(START, "right")
+					.addEdge("left", END).addEdge("right", END).compile();
+			var config = RunnableConfig.builder().defaultParallelExecutor(executor)
+					.addMetadata(ParallelNode.formatMaxConcurrencyKey(ParallelNode.formatNodeId(START)), 1)
+					.build();
+			var result = graph.stream(Map.of(), config).blockLast(Duration.ofSeconds(5));
+			assertEquals(true, result.state().value("left").orElseThrow());
+			assertEquals(true, result.state().value("right").orElseThrow());
+		}
+		finally {
+			executor.shutdownNow();
+		}
+	}
+
+	@Test
+	void commitsConditionalRoutingAndBranchWritesInOrderOnIsolatedState() throws Exception {
+		var graph = new StateGraph(() -> Map.of("items", new AppendStrategy()))
+				.addNode("route", AsyncMultiCommandAction.node_async((state, config) ->
+						new MultiCommand(List.of("left", "right"), Map.of("items", List.of("route")))),
+						Map.of("left", "left", "right", "right"))
+				.addNode("left", node_async(state -> {
+					List<String> items = state.<List<String>>value("items").orElseThrow();
+					assertEquals(List.of("input", "route"), items);
+					items.add("private");
+					return Map.of("items", List.of("left"));
+				}))
+				.addNode("right", node_async(state -> {
+					assertEquals(List.of("input", "route"), state.value("items").orElseThrow());
+					return Map.of("items", List.of("right"));
+				}))
+				.addEdge(START, "route").addEdge("left", END).addEdge("right", END).compile();
+
+		var state = graph.invoke(Map.of("items", List.of("input"))).orElseThrow();
+		assertEquals(List.of("input", "route", "left", "right"), state.value("items").orElseThrow());
+	}
+
+	@Test
+	void anyOfSelectsACompletedStreamAndCancelsRemainingStreams() throws Exception {
+		var slowStarted = new AtomicInteger();
+		var slowCancelled = new CountDownLatch(1);
+		var failSubscribed = new CompletableFuture<Void>();
+		var slowSubscribed = new CompletableFuture<Void>();
+		var graph = new StateGraph()
+				.addNode("broken", node_async(state -> Map.of("broken", Flux.error(new IllegalStateException("broken"))
+						.doOnError(error -> failSubscribed.complete(null)))))
+				.addNode("slow", node_async(state -> Map.of("slow", Flux.never().doOnSubscribe(subscription -> {
+					slowStarted.incrementAndGet();
+					slowSubscribed.complete(null);
+				}).doOnCancel(slowCancelled::countDown))))
+				.addNode("healthy", (state, config) -> CompletableFuture.allOf(failSubscribed, slowSubscribed)
+						.thenApply(ready -> Map.of("healthy", Flux.just(GraphResponse.done(Map.of("winner", "healthy"))))))
+				.addEdge(START, "broken").addEdge(START, "slow").addEdge(START, "healthy")
+				.addEdge("broken", END).addEdge("slow", END).addEdge("healthy", END).compile();
+
+		var config = RunnableConfig.builder().defaultParallelAggregationStrategy(NodeAggregationStrategy.ANY_OF).build();
+		var result = graph.stream(Map.of(), config).blockLast(Duration.ofSeconds(5));
+		assertEquals("healthy", result.state().value("winner").orElseThrow());
+		assertEquals(1, slowStarted.get());
+		assertTrue(slowCancelled.await(1, TimeUnit.SECONDS));
+	}
+
+	@Test
+	void dispatchesTheSameNodeWithSeparateInputsAndTaskIdentities() throws Exception {
+		var graph = new StateGraph(() -> Map.of("results", new AppendStrategy()))
+				.addNode("route", AsyncMultiCommandAction.node_async((state, config) ->
+						MultiCommand.dispatch(List.of(new Send("work", Map.of("item", "left")),
+								new Send("work", Map.of("item", "right"))), Map.of("routeValue", "shared"))),
+						Map.of("work", "worker"))
+				.addNode("worker", (state, config) -> {
+					String item = state.value("item", String.class).orElseThrow();
+					String taskId = config.taskId().orElseThrow();
+					String routeValue = state.value("routeValue", String.class).orElseThrow();
+					var output = NodeOutput.of("worker", "", state, null);
+					var updates = Map.of("results", List.of(item + "/" + routeValue), item + "Task", taskId);
+					Flux<GraphResponse<NodeOutput>> flux = Flux.just(GraphResponse.of(output), GraphResponse.done(updates));
+					return CompletableFuture.completedFuture(Map.of("stream", flux));
+				})
+				.addEdge(START, "route").addEdge("worker", END).compile();
+
+		var events = graph.graphResponseStream(Map.of("item", "parent"), RunnableConfig.builder().build())
+				.collectList().block(Duration.ofSeconds(5));
+		var workerTasks = events.stream().filter(event -> event.hasMetadata("taskId"))
+				.map(event -> event.getMetadata("taskId")).toList();
+		var state = (Map<?, ?>) events.get(events.size() - 1).resultValue().orElseThrow();
+		assertEquals(List.of("left/shared", "right/shared"), state.get("results"));
+		assertEquals("parent", state.get("item"));
+		assertEquals(2, workerTasks.size());
+		assertEquals(2, workerTasks.stream().distinct().count());
+		assertTrue(workerTasks.contains(state.get("leftTask")));
+		assertTrue(workerTasks.contains(state.get("rightTask")));
+	}
 
 	private KeyStrategyFactory createKeyStrategyFactory() {
 		return () -> {
@@ -389,115 +501,34 @@ public class StateGraphParallelTest {
 		log.info("Override test execution took {}ms (fastNode: 100ms, slowNode: 400ms)", duration);
 	}
 
-	/**
-	 * Tests parallel node aggregation strategy with streaming nodes (Flux).
-	 * This test verifies that when parallel branches include streaming nodes,
-	 * the aggregation strategy correctly handles Flux results.
-	 */
 	@Test
-	void testParallelNodeAggregationStrategyWithStreamingNodes() throws Exception {
-		// Create a workflow with parallel branches:
-		// - streamingNode1: returns Flux immediately (fast)
-		// - normalNode: returns regular value with delay (slow)
-		// - streamingNode2: returns Flux with delay (slow)
-		var workflow = new StateGraph(createKeyStrategyFactory())
-				.addNode("streamingNode1", makeStreamingNode("streamingNode1", 50, "chunk1", "chunk2", "chunk3"))
-				.addNode("normalNode", makeNodeWithDelay("normalNode", 300))
-				.addNode("streamingNode2", makeStreamingNode("streamingNode2", 400, "chunkA", "chunkB"))
-				.addNode("merge", makeNode("merge"))
-				.addEdge(START, "streamingNode1")
-				.addEdge(START, "normalNode")
-				.addEdge(START, "streamingNode2")
-				.addEdge("streamingNode1", "merge")
-				.addEdge("normalNode", "merge")
-				.addEdge("streamingNode2", "merge")
-				.addEdge("merge", END);
+	void waitsForEveryStreamingAndNonStreamingBranchWithAllOf() throws Exception {
+		var delayed = Sinks.<GraphResponse<Object>>one();
+		var streamSubscribed = new CountDownLatch(1);
+		var graph = new StateGraph()
+				.addNode("first", node_async(state -> Map.of("first",
+						Flux.just(GraphResponse.done(Map.of("firstResult", true))))))
+				.addNode("second", node_async(state -> Map.of("second",
+						delayed.asMono().doOnSubscribe(subscription -> streamSubscribed.countDown()).flux())))
+				.addNode("regular", node_async(state -> Map.of("regularResult", true)))
+				.addEdge(START, "first").addEdge(START, "second").addEdge(START, "regular")
+				.addEdge("first", END).addEdge("second", END).addEdge("regular", END).compile();
 
-		var app = workflow.compile();
-
-		// Test ANY_OF strategy with streaming nodes
-		long startTime = System.currentTimeMillis();
-		final OverAllState[] finalStateAnyOf = new OverAllState[1];
-		final List<String> streamValuesAnyOf = new ArrayList<>();
-		
-		app.stream(Map.of(),
-				RunnableConfig.builder()
-						.addParallelNodeAggregationStrategy("merge", NodeAggregationStrategy.ANY_OF)
-						.addParallelNodeExecutor(START, ForkJoinPool.commonPool())
-						.build())
-				.doOnNext(output -> {
-					log.info("Node output: {}", output.node());
-					// Collect streaming values if present
-					output.state().value("stream").ifPresent(stream -> {
-						if (stream instanceof Flux) {
-							@SuppressWarnings("unchecked")
-							Flux<String> flux = (Flux<String>) stream;
-							flux.collectList().blockOptional().ifPresent(streamValuesAnyOf::addAll);
-						}
-					});
-				})
-				.map(NodeOutput::state)
-				.doOnNext(state -> finalStateAnyOf[0] = state)
-				.blockLast();
-
-		long endTime = System.currentTimeMillis();
-		long durationAnyOf = endTime - startTime;
-
-		// Verify that execution completed quickly (ANY_OF should use first completed)
-		// streamingNode1 completes first (50ms), so execution should be fast
-		assertTrue(durationAnyOf < 300,
-				"Execution with ANY_OF should complete quickly using streamingNode1, but took " + durationAnyOf + "ms");
-
-		// Verify that result is present
-		assertNotNull(finalStateAnyOf[0], "Final state should not be null");
-		
-		// With ANY_OF, streamingNode1 should be the first completed
-		// The result should contain streamingNode1's data
-		Object nodeId = finalStateAnyOf[0].value("nodeId").orElse(null);
-		assertTrue("streamingNode1".equals(nodeId) || finalStateAnyOf[0].value("stream").isPresent(),
-				"Result should contain streamingNode1's data (first completed)");
-
-		// Test ALL_OF strategy with streaming nodes
-		startTime = System.currentTimeMillis();
-		final OverAllState[] finalStateAllOf = new OverAllState[1];
-		final List<String> streamValuesAllOf = new ArrayList<>();
-		
-		app.stream(Map.of(),
-				RunnableConfig.builder()
-						.addParallelNodeAggregationStrategy("merge", NodeAggregationStrategy.ALL_OF)
-						.addParallelNodeExecutor(START, ForkJoinPool.commonPool())
-						.build())
-				.doOnNext(output -> {
-					log.info("Node output: {}", output.node());
-					// Collect streaming values if present
-					output.state().value("stream").ifPresent(stream -> {
-						if (stream instanceof Flux) {
-							@SuppressWarnings("unchecked")
-							Flux<String> flux = (Flux<String>) stream;
-							flux.collectList().blockOptional().ifPresent(streamValuesAllOf::addAll);
-						}
-					});
-				})
-				.map(NodeOutput::state)
-				.doOnNext(state -> finalStateAllOf[0] = state)
-				.blockLast();
-
-		endTime = System.currentTimeMillis();
-		long durationAllOf = endTime - startTime;
-
-		// Verify that execution waited for all branches including streaming nodes
-		// streamingNode2 is the slowest (400ms), so execution should wait for it
-		assertTrue(durationAllOf >= 300, 
-				"Execution with ALL_OF should wait for all branches including streamingNode2 (400ms), but took only " + durationAllOf + "ms");
-
-		// Verify that result is present
-		assertNotNull(finalStateAllOf[0], "Final state should not be null");
-		
-		// With ALL_OF, all branches should complete
-		// The result should contain data from all nodes
-		assertTrue(finalStateAllOf[0].value("stream").isPresent() || 
-				   finalStateAllOf[0].value("nodeId").isPresent(),
-				"Result should contain data from all parallel branches");
+		var config = RunnableConfig.builder().defaultParallelAggregationStrategy(NodeAggregationStrategy.ALL_OF).build();
+		var result = graph.stream(Map.of(), config).last().toFuture();
+		try {
+			assertTrue(streamSubscribed.await(5, TimeUnit.SECONDS));
+			assertFalse(result.isDone());
+			assertEquals(Sinks.EmitResult.OK,
+					delayed.tryEmitValue(GraphResponse.done(Map.of("secondResult", true))));
+			var output = result.get(5, TimeUnit.SECONDS).state();
+			assertEquals(true, output.value("firstResult").orElseThrow());
+			assertEquals(true, output.value("secondResult").orElseThrow());
+			assertEquals(true, output.value("regularResult").orElseThrow());
+		}
+		finally {
+			result.cancel(true);
+		}
 	}
 
 	/**

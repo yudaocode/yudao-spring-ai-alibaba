@@ -19,6 +19,7 @@ import com.alibaba.cloud.ai.graph.serializer.Serializer;
 
 import java.io.IOException;
 import java.io.ObjectOutput;
+import java.util.ArrayList;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -42,8 +43,15 @@ class ObjectOutputWithMapper implements ObjectOutput {
 		Optional<Serializer<Object>> serializer = mapper.getSerializer(obj.getClass());
 
 		if (serializer.isPresent()) {
-			out.writeObject(obj.getClass());
-			serializer.get().write(obj, this);
+			Serializer<Object> writer = serializer.get();
+			Class<?> type = obj.getClass();
+			// Write a stable type token for the standard collection serializer.
+			if ((Object) writer instanceof ObjectStreamStateSerializer.ListSerializer
+					&& ObjectStreamStateSerializer.isImmutableListToken(type.getName())) {
+				type = ArrayList.class;
+			}
+			out.writeObject(type);
+			writer.write(obj, this);
 		}
 		else {
 			out.writeObject(obj);

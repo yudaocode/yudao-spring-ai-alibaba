@@ -57,7 +57,8 @@ public class NacosModelInjector {
 	public static void replaceModel(ChatClient chatClient, ChatModel chatModel, OpenAiChatOptions openAiChatOptions) throws Exception {
 		Object defaultChatClientRequest = getField(chatClient, "defaultChatClientRequest");
 		modifyFinalField(defaultChatClientRequest, "chatModel", chatModel);
-		modifyFinalField(defaultChatClientRequest, "optionsCustomizer", openAiChatOptions.mutate());
+		OpenAiChatOptions options = ObservationMetadataChatOptionsSupport.withObservationToolContext(openAiChatOptions);
+		modifyFinalField(defaultChatClientRequest, "optionsCustomizer", options.mutate());
 	}
 
 	private static Object getField(Object obj, String fieldName) throws Exception {

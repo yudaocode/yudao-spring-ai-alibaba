@@ -24,9 +24,9 @@ import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.WebApplicationContext;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS;
@@ -77,6 +77,7 @@ class WebConfigConditionalTest {
 	@Test
 	void shouldNotApplyCorsHeadersWhenDisabled() throws Exception {
 		this.contextRunner.withPropertyValues("spring.ai.alibaba.agent.studio.web.cors.enabled=false").run(context -> {
+			assertThat(context).doesNotHaveBean(WebConfig.class);
 			MockMvc mockMvc = MockMvcBuilders.webAppContextSetup((WebApplicationContext) context).build();
 			mockMvc.perform(options("/test")
 					.header(ORIGIN, "http://localhost:3000")
