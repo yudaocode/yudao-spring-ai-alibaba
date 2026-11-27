@@ -123,9 +123,9 @@ public class AgentNode implements NodeAction {
 			case TOOL_CALLING, REACT -> {
 				// Retry mechanism
 				try {
-					yield this.retryTemplate.execute(retryContext -> {
+					yield this.retryTemplate.execute(context -> {
 						String content = this.chatClient.prompt(systemPrompt)
-							.toolCallbacks(this.toolCallbacks)
+							.tools(this.toolCallbacks)
 							.user(userPrompt)
 							.call()
 							.content();

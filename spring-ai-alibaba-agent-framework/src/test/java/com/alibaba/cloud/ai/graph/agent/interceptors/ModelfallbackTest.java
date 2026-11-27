@@ -68,7 +68,7 @@ class ModelfallbackTest {
 
 	@Test
 	public void testReactAgent() throws Exception {
-		
+
 		ModelFallbackInterceptor modelFallbackInterceptor = ModelFallbackInterceptor
 				.builder()
 				.addFallbackModel(fallbackModel)

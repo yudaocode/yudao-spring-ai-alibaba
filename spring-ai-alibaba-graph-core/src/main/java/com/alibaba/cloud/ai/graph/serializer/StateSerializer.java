@@ -80,9 +80,13 @@ public abstract class StateSerializer implements Serializer<OverAllState> {
 			throw new IllegalArgumentException("bytes cannot be empty");
 		}
 		try (ByteArrayInputStream stream = new ByteArrayInputStream(bytes)) {
-			ObjectInputStream ois = new ObjectInputStream(stream);
+			ObjectInputStream ois = openInput(stream);
 			return readData(ois);
 		}
+	}
+
+	protected ObjectInputStream openInput(ByteArrayInputStream stream) throws IOException {
+		return new ObjectInputStream(stream);
 	}
 
 }

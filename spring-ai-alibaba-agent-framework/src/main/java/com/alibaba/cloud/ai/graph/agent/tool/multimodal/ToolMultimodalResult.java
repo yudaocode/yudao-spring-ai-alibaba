@@ -15,6 +15,7 @@
  */
 package com.alibaba.cloud.ai.graph.agent.tool.multimodal;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.ai.content.Media;
 
 import org.springframework.core.io.ByteArrayResource;
@@ -122,12 +123,8 @@ public final class ToolMultimodalResult {
 	 * @param url    URL reference (may be null)
 	 * @param base64 Base64-encoded data (raw string, not data URL; may be null)
 	 */
-	public static Media mediaFromUrlAndBase64(String url, String base64, MimeType mimeType) {
-		MediaFormats formats = new MediaFormats(url, base64);
-        if (url != null && !url.isBlank()) {
-            return new FormattedMedia(mimeType, URI.create(url), formats);
-        }
-        return new FormattedMedia(mimeType, java.util.Base64.getDecoder().decode(base64), formats);
+	public static Media mediaFromUrlAndBase64(@Nullable String url, @Nullable String base64, MimeType mimeType) {
+		return new FormattedMedia(mimeType, new MediaFormats(url, base64));
 	}
 
 	/**
@@ -143,30 +140,32 @@ public final class ToolMultimodalResult {
 	 * Holds both URL and base64 when available. Used by {@link MultimodalToolCallResultConverter}
 	 * to prefer the format matching OutputFormat without unnecessary conversion.
 	 */
-	public record MediaFormats(String url, String base64) {
+	public record MediaFormats(@Nullable String url, @Nullable String base64) {
 	}
 
-    /**
-     * Carries both encodings while exposing a valid URI or byte payload to Spring AI.
-     * @author 芋道源码
-     */
-    static final class FormattedMedia extends Media {
-        private final MediaFormats formats;
+	static final class FormattedMedia extends Media {
 
-        private FormattedMedia(MimeType mimeType, URI uri, MediaFormats formats) {
-            super(mimeType, uri);
-            this.formats = formats;
-        }
+		private final MediaFormats formats;
 
-        private FormattedMedia(MimeType mimeType, byte[] bytes, MediaFormats formats) {
-            super(mimeType, new ByteArrayResource(bytes));
-            this.formats = formats;
-        }
+		private FormattedMedia(MimeType mimeType, MediaFormats formats) {
+			super(mimeType, preferredUri(mimeType, formats));
+			this.formats = formats;
+		}
 
-        MediaFormats formats() {
-            return this.formats;
-        }
-    }
+		MediaFormats formats() {
+			return this.formats;
+		}
+
+		private static URI preferredUri(MimeType mimeType, MediaFormats formats) {
+			String url = formats.url();
+			if (url != null && !url.isBlank()) {
+				return URI.create(url);
+			}
+			String base64 = formats.base64();
+			return URI.create("data:" + mimeType + ";base64," + (base64 != null ? base64 : ""));
+		}
+
+	}
 
 	public static class Builder {
 

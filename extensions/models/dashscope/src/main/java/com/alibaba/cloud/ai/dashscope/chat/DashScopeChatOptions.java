@@ -704,7 +704,11 @@ public class DashScopeChatOptions implements ToolCallingChatOptions {
         private DashScopeChatOptions options;
 
         public DashScopeChatOptionsBuilder() {
-            this.options = new DashScopeChatOptions();
+            this(new DashScopeChatOptions());
+        }
+
+        protected DashScopeChatOptionsBuilder(DashScopeChatOptions options) {
+            this.options = options;
         }
 
         public DashScopeChatOptionsBuilder model(String model) {
