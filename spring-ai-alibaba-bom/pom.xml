@@ -64,6 +64,7 @@
     </developers>
 
     <properties>
+        <spring-ai-alibaba-core.version>2.1.0.0-jdk8-SNAPSHOT</spring-ai-alibaba-core.version>
         <!-- Plugin Versions -->
         <maven-compiler-plugin.version>3.11.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.1.2</maven-surefire-plugin.version>
@@ -97,39 +98,39 @@
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-starter-a2a-nacos</artifactId>
-                <version>${project.version}</version>
+                <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-starter-config-nacos</artifactId>
-                <version>${project.version}</version>
+                <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-starter-graph-observation</artifactId>
-                <version>${project.version}</version>
+                <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-agent-framework</artifactId>
-                <version>${project.version}</version>
+                <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-graph-core</artifactId>
-                <version>${project.version}</version>
+                <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
 
             <!-- Spring AI Alibaba Studio -->
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-studio</artifactId>
-                <version>${project.version}</version>
+                <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
 
-            <dependency><groupId>cn.iocoder.spring-ai-alibaba</groupId><artifactId>spring-ai-alibaba-a2a-spec-compat</artifactId><version>${project.version}</version></dependency><dependency><groupId>cn.iocoder.spring-ai-alibaba</groupId><artifactId>spring-ai-alibaba-a2a-common-compat</artifactId><version>${project.version}</version></dependency><dependency><groupId>cn.iocoder.spring-ai-alibaba</groupId><artifactId>spring-ai-alibaba-a2a-client-compat</artifactId><version>${project.version}</version></dependency><dependency><groupId>cn.iocoder.spring-ai-alibaba</groupId><artifactId>spring-ai-alibaba-mutiny-zero-compat</artifactId><version>${project.version}</version></dependency><dependency><groupId>cn.iocoder.spring-ai-alibaba</groupId><artifactId>spring-ai-alibaba-a2a-server-common-compat</artifactId><version>${project.version}</version></dependency><dependency>
+            <dependency><groupId>cn.iocoder.spring-ai-alibaba</groupId><artifactId>spring-ai-alibaba-a2a-spec-compat</artifactId><version>${spring-ai-alibaba-core.version}</version></dependency><dependency><groupId>cn.iocoder.spring-ai-alibaba</groupId><artifactId>spring-ai-alibaba-a2a-common-compat</artifactId><version>${spring-ai-alibaba-core.version}</version></dependency><dependency><groupId>cn.iocoder.spring-ai-alibaba</groupId><artifactId>spring-ai-alibaba-a2a-client-compat</artifactId><version>${spring-ai-alibaba-core.version}</version></dependency><dependency><groupId>cn.iocoder.spring-ai-alibaba</groupId><artifactId>spring-ai-alibaba-mutiny-zero-compat</artifactId><version>${spring-ai-alibaba-core.version}</version></dependency><dependency><groupId>cn.iocoder.spring-ai-alibaba</groupId><artifactId>spring-ai-alibaba-a2a-server-common-compat</artifactId><version>${spring-ai-alibaba-core.version}</version></dependency><dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-starter-agentscope</artifactId>
                 <version>${project.version}</version>
@@ -138,32 +139,32 @@
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-graaljs-compat</artifactId>
-                <version>${project.version}</version>
+                <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-graalpython-compat</artifactId>
-                <version>${project.version}</version>
+                <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-admin-server-core</artifactId>
-                <version>${project.version}</version>
+                <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-admin-server-openapi</artifactId>
-                <version>${project.version}</version>
+                <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-jgrapht-compat</artifactId>
-                <version>${project.version}</version>
+                <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-admin-server-runtime</artifactId>
-                <version>${project.version}</version>
+                <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
         </dependencies>
 

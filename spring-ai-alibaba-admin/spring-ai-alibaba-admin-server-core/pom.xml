@@ -102,7 +102,7 @@
         <dependency>
             <groupId>cn.iocoder.spring-ai-alibaba</groupId>
             <artifactId>spring-ai-alibaba-dashscope</artifactId>
-            <version>${project.parent.version}</version>
+            <version>${spring-ai-alibaba-extensions.version}</version>
         </dependency>
 
         <dependency>
