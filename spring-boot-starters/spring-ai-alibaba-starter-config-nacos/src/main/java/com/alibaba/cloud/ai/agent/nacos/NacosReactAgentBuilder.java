@@ -16,11 +16,9 @@
 
 package com.alibaba.cloud.ai.agent.nacos;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import com.alibaba.cloud.ai.agent.nacos.utils.ChatOptionsProxy;
 import com.alibaba.cloud.ai.agent.nacos.vo.AgentVO;
 import com.alibaba.cloud.ai.agent.nacos.vo.McpServersVO;
 import com.alibaba.cloud.ai.agent.nacos.vo.ModelVO;
@@ -28,6 +26,8 @@ import com.alibaba.cloud.ai.agent.nacos.vo.PromptVO;
 import com.alibaba.cloud.ai.graph.agent.ReactAgent;
 import com.alibaba.cloud.ai.graph.agent.node.AgentLlmNode;
 import com.alibaba.cloud.ai.graph.agent.node.AgentToolNode;
+import com.alibaba.cloud.ai.graph.agent.tool.ToolCallbackUtils;
+import com.alibaba.cloud.ai.observation.model.ObservationMetadataAwareOptions;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.nacos.api.config.listener.AbstractListener;
 import com.alibaba.nacos.api.config.listener.Listener;
@@ -54,8 +54,6 @@ public class NacosReactAgentBuilder extends NacosAgentPromptBuilder {
 	NacosContextHolder agentVOHolder = new NacosContextHolder();
 	private NacosOptions nacosOptions;
 
-	private List<ToolCallback> localTools = new ArrayList<>();
-
 	public NacosReactAgentBuilder nacosOptions(NacosOptions nacosOptions) {
 		this.nacosOptions = nacosOptions;
 		return this;
@@ -81,7 +79,7 @@ public class NacosReactAgentBuilder extends NacosAgentPromptBuilder {
 
 		//4.build chat options and create model
 		OpenAiChatOptions openAiChatOptions = buildProxyChatOptions(modelVO, getMetadata(promptVO));
-		agentVOHolder.setObservationMetadataAwareOptions(com.alibaba.cloud.ai.observation.model.ObservationMetadataContext.find(openAiChatOptions));
+		agentVOHolder.setObservationMetadataAwareOptions((ObservationMetadataAwareOptions) openAiChatOptions);
 		this.chatOptions = openAiChatOptions;
 		this.model = createModel(nacosOptions, modelVO, openAiChatOptions);
 
@@ -105,16 +103,14 @@ public class NacosReactAgentBuilder extends NacosAgentPromptBuilder {
 
 		separateInterceptorsByType();
 
-		List<ToolCallback> allTools = new ArrayList<>();
-		this.localTools = gatherLocalTools();
+		List<ToolCallback> localTools = gatherLocalTools();
 		List<ToolCallback> mcpTools = convert(nacosOptions, mcpServersVO);
-		allTools.addAll(localTools);
-		if (mcpTools != null) {
-			allTools.addAll(mcpTools);
-		}
+		List<ToolCallback> allTools = ToolCallbackUtils.deduplicateByName(localTools, mcpTools);
+		this.dynamicTools = true;
 
 		//7. build tools
 		AgentLlmNode.Builder llmNodeBuilder = AgentLlmNode.builder()
+				.agentName(this.name)
 				.chatClient(chatClient)
 				.systemPrompt(systemPrompt);
 		if (outputKey != null && !outputKey.isEmpty()) {
@@ -125,7 +121,13 @@ public class NacosReactAgentBuilder extends NacosAgentPromptBuilder {
 		}
 		AgentLlmNode llmNode = llmNodeBuilder.build();
 
-		AgentToolNode.Builder builder = AgentToolNode.builder();
+		AgentToolNode.Builder builder = AgentToolNode.builder()
+				.agentName(this.name)
+				.parallelToolExecution(this.parallelToolExecution)
+				.maxParallelTools(this.maxParallelTools)
+				.toolCallLimits(this.maxCallsPerTool, this.maxTotalToolCalls)
+				.toolExecutionTimeout(this.toolExecutionTimeout)
+				.wrapSyncToolsAsAsync(this.wrapSyncToolsAsAsync);
 		if (toolExecutionExceptionProcessor != null) {
 			builder.toolExecutionExceptionProcessor(toolExecutionExceptionProcessor);
 		} else {
@@ -149,7 +151,7 @@ public class NacosReactAgentBuilder extends NacosAgentPromptBuilder {
 		this.description = agentVO.getDescription();
 
 		//register mcp tools
-		registryMcpServerListener(llmNode, toolNode, nacosOptions);
+		registryMcpServerListener(llmNode, toolNode, localTools, nacosOptions);
 		ReactAgent reactAgent = new ReactAgent(llmNode, toolNode, buildConfig(),this);
 		agentVOHolder.setReactAgent(reactAgent);
 		//register agent base and prompt
@@ -157,7 +159,8 @@ public class NacosReactAgentBuilder extends NacosAgentPromptBuilder {
 		return reactAgent;
 	}
 
-	private void registryMcpServerListener(AgentLlmNode llmNode, AgentToolNode toolNode, NacosOptions nacosOptions) {
+	private void registryMcpServerListener(AgentLlmNode llmNode, AgentToolNode toolNode,
+			List<ToolCallback> localTools, NacosOptions nacosOptions) {
 
 		try {
 			String dataId = (nacosOptions.isMcpServersEncrypted() ? "cipher-kms-aes-256-" : "") + "mcp-servers.json";
@@ -166,14 +169,10 @@ public class NacosReactAgentBuilder extends NacosAgentPromptBuilder {
 						@Override
 						public void receiveConfigInfo(String configInfo) {
 							McpServersVO mcpServersVO = JSON.parseObject(configInfo, McpServersVO.class);
-							List<ToolCallback> mcpTools = convert(nacosOptions, mcpServersVO);
-							if (mcpTools != null) {
-								List<ToolCallback> allTools = new ArrayList<>();
-								allTools.addAll(localTools);
-								allTools.addAll(mcpTools);
-								toolNode.setToolCallbacks(allTools);
-								llmNode.setToolCallbacks(allTools);
-							}
+							List<ToolCallback> allTools = ToolCallbackUtils.deduplicateByName(localTools,
+									convert(nacosOptions, mcpServersVO));
+							toolNode.setToolCallbacks(allTools);
+							llmNode.setToolCallbacks(allTools);
 
 						}
 					});
@@ -232,7 +231,7 @@ public class NacosReactAgentBuilder extends NacosAgentPromptBuilder {
 								OpenAiChatOptions openAiChatOptions = buildProxyChatOptions(modelVO, getMetadata(agentVOHolder.promptVO));
 								ChatModel chatModelNew = createModel(nacosOptions, modelVO, openAiChatOptions);
 								replaceModel(chatClient, chatModelNew, openAiChatOptions);
-								agentVOHolder.setObservationMetadataAwareOptions(com.alibaba.cloud.ai.observation.model.ObservationMetadataContext.find(openAiChatOptions));
+								agentVOHolder.setObservationMetadataAwareOptions((ObservationMetadataAwareOptions) openAiChatOptions);
 							}
 							catch (Exception e) {
 								throw new RuntimeException(e);
@@ -254,18 +253,33 @@ public class NacosReactAgentBuilder extends NacosAgentPromptBuilder {
 		if (model.getMaxTokens() != null) {
 			chatOptionsBuilder.maxTokens(Integer.parseInt(model.getMaxTokens()));
 		}
-
+		if (model.getApiKey() != null) {
+			chatOptionsBuilder.apiKey(model.getApiKey());
+		}
+		if (model.getBaseUrl() != null) {
+			chatOptionsBuilder.baseUrl(model.getBaseUrl());
+		}
 		OpenAiChatOptions openaiChatOptions = chatOptionsBuilder
 				.model(model.getModel())
+				.strict(model.getStrict())
+				.replayReasoningContent(model.getReplayReasoningContent())
 				.build();
-		return (OpenAiChatOptions) ChatOptionsProxy.createProxy(openaiChatOptions, metadata);
+		return (OpenAiChatOptions) ObservationMetadataChatOptionsSupport.withObservationMetadata(openaiChatOptions,
+				metadata);
 
 	}
 
 	private static ChatModel createModel(NacosOptions nacosOptions, ModelVO model, OpenAiChatOptions openAiChatOptions) {
 
-		OpenAiChatModel.Builder builder = OpenAiChatModel.builder().options(openAiChatOptions.mutate()
-            .apiKey(model.getApiKey()).baseUrl(NacosModelInjector.normalizeOpenAiBaseUrl(model.getBaseUrl())).build());
+		OpenAiChatOptions.Builder configured = openAiChatOptions.mutate();
+		if (StringUtils.hasText(model.getApiKey())) {
+			configured.apiKey(model.getApiKey());
+		}
+		if (StringUtils.hasText(model.getBaseUrl())) {
+			configured.baseUrl(NacosModelInjector.normalizeOpenAiBaseUrl(model.getBaseUrl()));
+		}
+		OpenAiChatModel.Builder builder = OpenAiChatModel.builder()
+				.options(ObservationMetadataChatOptionsSupport.withObservationToolContext(configured.build()));
 		//inject observation config.
 		ObservationConfiguration observationConfiguration = nacosOptions.getObservationConfiguration();
 		if (observationConfiguration != null) {

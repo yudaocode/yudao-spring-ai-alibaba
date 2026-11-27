@@ -131,7 +131,7 @@ public class HttpNode implements NodeAction {
 			Map<String, String> finalHeaders = replaceVariables(headers, state);
 			Map<String, String> finalQueryParams = replaceVariables(queryParams, state);
 
-			UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(finalUrl);
+			UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(finalUrl);
 			finalQueryParams.forEach(uriBuilder::queryParam);
 			URI finalUri = uriBuilder.build().toUri();
 
@@ -334,7 +334,7 @@ public class HttpNode implements NodeAction {
 
 	private Map<String, Object> processResponse(ResponseEntity<byte[]> responseEntity, OverAllState state) {
 		Map<String, Object> result = new HashMap<>();
-		result.put("status", responseEntity.getStatusCodeValue());
+		result.put("status", responseEntity.getStatusCode().value());
 		result.put("headers", responseEntity.getHeaders());
 		byte[] body = responseEntity.getBody();
 		if (body == null) {

@@ -20,9 +20,12 @@ import com.alibaba.cloud.ai.graph.serializer.Serializer;
 import com.alibaba.cloud.ai.graph.serializer.StateSerializer;
 import com.alibaba.cloud.ai.graph.state.AgentStateFactory;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.ObjectInput;
 import java.io.ObjectOutput;
+import java.io.ObjectInputStream;
+import java.io.ObjectStreamClass;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -41,6 +44,27 @@ public class ObjectStreamStateSerializer extends StateSerializer {
 		super(stateFactory);
 		mapper.register(Collection.class, new ListSerializer());
 		mapper.register(Map.class, new MapSerializer());
+	}
+
+	@Override
+	protected ObjectInputStream openInput(ByteArrayInputStream stream) throws IOException {
+		return new ObjectInputStream(stream) {
+			@Override
+			protected ObjectStreamClass readClassDescriptor() throws IOException, ClassNotFoundException {
+				ObjectStreamClass descriptor = super.readClassDescriptor();
+				String name = descriptor.getName();
+				// Older checkpoint writers emitted the concrete class as the list serializer's type token.
+				if (isImmutableListToken(name)) {
+					return ObjectStreamClass.lookup(ArrayList.class);
+				}
+				return descriptor;
+			}
+		};
+	}
+
+	static boolean isImmutableListToken(String typeName) {
+		return "java.util.ImmutableCollections$ListN".equals(typeName)
+				|| "java.util.ImmutableCollections$List12".equals(typeName);
 	}
 
 	public SerializerMapper mapper() {
