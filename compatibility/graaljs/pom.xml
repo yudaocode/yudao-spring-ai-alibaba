@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <project xmlns="http://maven.apache.org/POM/4.0.0">
     <modelVersion>4.0.0</modelVersion>
     <parent>
@@ -117,7 +117,7 @@
                                 <argument>--source</argument>
                                 <argument>17</argument>
                                 <argument>-cp</argument>
-                                <classpath></classpath>
+                                <classpath />
                                 <argument>${maven.multiModuleProjectDirectory}/compatibility/graal-build/GraalJava8JarBuilder.java</argument>
                                 <argument>js</argument>
                                 <argument>${project.basedir}</argument>
@@ -157,4 +157,21 @@
             </plugin>
         </plugins>
     </build>
+    <description>GraalJS 22.0.0.2 Java8 isolated runtime</description>
+    <url>https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/v2.1.0.0-jdk8-preview-20261128</url>
+    <developers>
+        <developer>
+            <id>chickenlj</id>
+            <name>Jun Liu</name>
+            <email>ken.lj.hz@gmail.com</email>
+            <organization>Alibaba Cloud</organization>
+            <organizationUrl>https://aliyun.com</organizationUrl>
+        </developer>
+    </developers>
+    <scm>
+        <connection>scm:git:https://github.com/yudaocode/yudao-spring-ai-alibaba.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/yudaocode/yudao-spring-ai-alibaba.git</developerConnection>
+        <url>https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/v2.1.0.0-jdk8-preview-20261128</url>
+        <tag>v2.1.0.0-jdk8-preview-20261128</tag>
+    </scm>
 </project>
