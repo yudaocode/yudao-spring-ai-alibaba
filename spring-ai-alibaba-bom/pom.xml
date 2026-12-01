@@ -64,7 +64,7 @@
     </developers>
 
     <properties>
-        <spring-ai-alibaba-core.version>2.1.0.0-jdk8-SNAPSHOT</spring-ai-alibaba-core.version>
+        <spring-ai-alibaba-core.version>2.1.0.2-jdk8-SNAPSHOT</spring-ai-alibaba-core.version>
         <!-- Plugin Versions -->
         <maven-compiler-plugin.version>3.11.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.1.2</maven-surefire-plugin.version>

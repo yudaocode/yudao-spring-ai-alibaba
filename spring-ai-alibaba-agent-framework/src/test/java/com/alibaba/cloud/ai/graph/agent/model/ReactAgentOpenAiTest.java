@@ -95,7 +95,11 @@ class ReactAgentOpenAiTest {
 		// Create OpenAiApi instance using the API key from environment variable
 
 		OpenAiChatModel openAiChatModel = OpenAiChatModel.builder()
-				.options(OpenAiChatOptions.builder().baseUrl("https://dashscope.aliyuncs.com/compatible-mode/v1").apiKey(System.getenv("AI_DASHSCOPE_API_KEY")).model("qwen-plus").build())
+				.options(OpenAiChatOptions.builder()
+						.baseUrl("https://dashscope.aliyuncs.com/compatible-mode/v1")
+						.apiKey(System.getenv("AI_DASHSCOPE_API_KEY"))
+						.model("qwen-plus")
+						.build())
 				.build();
 
 		// Create OpenAi ChatModel instance
