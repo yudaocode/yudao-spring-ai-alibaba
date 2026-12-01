@@ -1,34 +1,15 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!--
-  ~ Copyright 2024-2026 the original author or authors.
-  ~
-  ~ Licensed under the Apache License, Version 2.0 (the "License");
-  ~ you may not use this file except in compliance with the License.
-  ~ You may obtain a copy of the License at
-  ~
-  ~ https://www.apache.org/licenses/LICENSE-2.0
-  ~
-  ~ Unless required by applicable law or agreed to in writing, software
-  ~ distributed under the License is distributed on an "AS IS" BASIS,
-  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  ~ See the License for the specific language governing permissions and
-  ~ limitations under the License.
--->
+<?xml version='1.0' encoding='utf-8'?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-
     <parent>
         <groupId>cn.iocoder.spring-ai-alibaba</groupId>
         <artifactId>spring-ai-alibaba-extensions</artifactId>
         <version>${revision}</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
-
     <artifactId>spring-ai-alibaba-mcp-common</artifactId>
     <name>Spring AI Alibaba MCP Nacos Common</name>
     <description>Nacos3 MCP for Spring AI Alibaba</description>
-    <url>https://github.com/alibaba/spring-ai-alibaba</url>
-
     <licenses>
         <license>
             <name>Apache 2.0</name>
@@ -36,7 +17,6 @@
             <distribution>repo</distribution>
         </license>
     </licenses>
-
     <developers>
         <developer>
             <id>chickenlj</id>
@@ -46,22 +26,14 @@
             <organizationUrl>https://aliyun.com</organizationUrl>
         </developer>
     </developers>
-    <scm>
-        <connection>git://github.com/alibaba/spring-ai-alibaba.git</connection>
-        <developerConnection>git@github.com:alibaba/spring-ai-alibaba.git</developerConnection>
-        <url>https://github.com/alibaba/spring-ai-alibaba</url>
-    </scm>
-
     <properties>
         <json-schema-validator.version>2.0.8</json-schema-validator.version>
     </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter</artifactId>
         </dependency>
-
         <dependency>
             <groupId>cn.iocoder.spring-ai</groupId>
             <artifactId>spring-ai-mcp</artifactId>
@@ -72,7 +44,6 @@
                 </exclusion>
             </exclusions>
         </dependency>
-
         <!-- Manually add compatible version of json-schema-validator with Jackson exclusions -->
         <dependency>
             <groupId>com.networknt</groupId>
@@ -89,12 +60,10 @@
                 </exclusion>
             </exclusions>
         </dependency>
-
         <dependency>
             <groupId>cn.iocoder.spring-ai</groupId>
             <artifactId>mcp-spring-webflux</artifactId>
         </dependency>
-
         <dependency>
             <groupId>com.alibaba.nacos</groupId>
             <artifactId>nacos-client</artifactId>
@@ -115,7 +84,6 @@
                 </exclusion>
             </exclusions>
         </dependency>
-
         <dependency>
             <groupId>cn.iocoder.spring-ai</groupId>
             <artifactId>spring-ai-itu-compat</artifactId>
@@ -126,7 +94,6 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
-
     <build>
         <plugins>
             <plugin>
@@ -135,5 +102,11 @@
             </plugin>
         </plugins>
     </build>
-
+    <url>https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/v2.1.0.2-jdk8-preview-20261202</url>
+    <scm>
+        <connection>scm:git:https://github.com/yudaocode/yudao-spring-ai-alibaba.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/yudaocode/yudao-spring-ai-alibaba.git</developerConnection>
+        <url>https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/v2.1.0.2-jdk8-preview-20261202</url>
+        <tag>v2.1.0.2-jdk8-preview-20261202</tag>
+    </scm>
 </project>

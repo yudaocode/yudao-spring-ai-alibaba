@@ -1,31 +1,12 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!--
-  ~ Copyright 2024-2026 the original author or authors.
-  ~
-  ~ Licensed under the Apache License, Version 2.0 (the "License");
-  ~ you may not use this file except in compliance with the License.
-  ~ You may obtain a copy of the License at
-  ~
-  ~ https://www.apache.org/licenses/LICENSE-2.0
-  ~
-  ~ Unless required by applicable law or agreed to in writing, software
-  ~ distributed under the License is distributed on an "AS IS" BASIS,
-  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  ~ See the License for the specific language governing permissions and
-  ~ limitations under the License.
--->
+<?xml version='1.0' encoding='utf-8'?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-
     <groupId>cn.iocoder.spring-ai-alibaba</groupId>
     <artifactId>spring-ai-alibaba-extensions</artifactId>
     <version>${revision}</version>
-
     <packaging>pom</packaging>
     <name>Spring AI Extensions</name>
     <description>Extensions of Spring AI core concepts and components.</description>
-    <url>https://github.com/alibaba/spring-ai-alibaba</url>
-
     <licenses>
         <license>
             <name>Apache 2.0</name>
@@ -33,7 +14,6 @@
             <distribution>repo</distribution>
         </license>
     </licenses>
-
     <developers>
         <developer>
             <id>chickenlj</id>
@@ -43,7 +23,6 @@
             <organizationUrl>https://aliyun.com</organizationUrl>
         </developer>
     </developers>
-
     <modules>
         <module>spring-ai-alibaba-extensions-bom</module>
         <module>spring-boot-starters/spring-ai-alibaba-starter-dashscope</module>
@@ -57,85 +36,53 @@
         <module>observation</module>
         <module>mcp/spring-ai-alibaba-mcp-common</module>
     </modules>
-
-    <scm>
-        <connection>git://github.com/spring-ai-alibaba/spring-ai-extensions.git</connection>
-        <developerConnection>git@github.com:spring-ai-alibaba/spring-ai-extensions.git</developerConnection>
-        <url>https://github.com/spring-ai-alibaba/spring-ai-extensions</url>
-    </scm>
-
     <properties>
-
         <!-- Spring AI Alibaba Version -->
-        <revision>1.1.2.2-jdk8-SNAPSHOT</revision>
-
+        <revision>1.1.2.2-jdk8-20261202</revision>
         <!-- Maven project basic config -->
         <java.version>8</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
-
         <!-- Spring version -->
-        <spring-ai.version>2.1.1-jdk8-SNAPSHOT</spring-ai.version>
+        <spring-ai.version>2.1.1-jdk8-preview-20261202</spring-ai.version>
         <spring-boot.version>2.7.18</spring-boot.version>
         <springdoc-openapi.version>2.8.15</springdoc-openapi.version>
-
         <!-- DashScope SDK Version -->
         <dashscope-sdk-java.version>2.15.1</dashscope-sdk-java.version>
-
         <!-- Nacos -->
         <nacos3.version>3.1.0</nacos3.version>
         <nacos-client-mse-extension.version>1.0.6</nacos-client-mse-extension.version>
         <spring-alibaba-nacos-config.version>2023.0.1.3</spring-alibaba-nacos-config.version>
-
         <!-- Json -->
         <gson.version>2.10.1</gson.version>
         <fastjson.version>1.2.83</fastjson.version>
-
         <okhttp.version>4.12.0</okhttp.version>
-
         <async-generator.version>3.2.0</async-generator.version>
-
         <commons-codec.version>1.17.0</commons-codec.version>
         <commons-exec.version>1.3</commons-exec.version>
         <commons-collections4.version>4.4</commons-collections4.version>
-
         <docker-java.version>3.7.0</docker-java.version>
-
         <opennlp-tools.version>1.9.5</opennlp-tools.version>
-
         <json-path.version>2.9.0</json-path.version>
-
         <jedis.version>5.2.0</jedis.version>
-
         <redisson.version>3.52.0</redisson.version>
-
         <postgresql.version>42.4.4</postgresql.version>
-
         <commons-collections.version>3.2.2</commons-collections.version>
-
         <commons-io.version>2.21.0</commons-io.version>
-
         <commons-lang3.version>3.20.0</commons-lang3.version>
-
         <webdrivermanager.version>6.1.0</webdrivermanager.version>
-
         <httpclient5.version>5.4.3</httpclient5.version>
-
         <poi.version>5.4.0</poi.version>
         <tika.version>2.9.4</tika.version>
-
         <mcp.version>2.2.0</mcp.version>
         <opentelemetry.version>1.38.0</opentelemetry.version>
         <a2a-sdk.version>0.2.5.Beta2</a2a-sdk.version>
-
         <!-- CheckStyle Plugin -->
         <disable.checks>false</disable.checks>
-
         <!-- Unit Test Config -->
         <surefireArgLine>-Xms512m -Xmx1024m</surefireArgLine>
-
         <!-- plugin versions -->
         <maven-jar-plugin.version>3.3.0</maven-jar-plugin.version>
         <maven-site-plugin.version>4.0.0-M13</maven-site-plugin.version>
@@ -156,19 +103,16 @@
         <sorter-maven-plugin.version>1.0.1</sorter-maven-plugin.version>
         <maven-gpg-plugin.version>3.0.1</maven-gpg-plugin.version>
         <maven.deploy.skip>false</maven.deploy.skip>
-
         <!-- CheckStyle Maven Plugin -->
         <maven-checkstyle-plugin.version>3.5.0</maven-checkstyle-plugin.version>
         <maven-checkstyle-plugin.failsOnError>true</maven-checkstyle-plugin.failsOnError>
         <maven-checkstyle-plugin.failOnViolation>true</maven-checkstyle-plugin.failOnViolation>
         <puppycrawl-tools-checkstyle.version>9.3</puppycrawl-tools-checkstyle.version>
         <spotless.version>2.44.5</spotless.version>
-
         <central.publishing.maven.version>0.7.0</central.publishing.maven.version>
         <mockito.version>4.11.0</mockito.version>
         <assertj.version>3.27.7</assertj.version>
     </properties>
-
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -185,7 +129,6 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-bom</artifactId>
@@ -209,7 +152,6 @@
                 <artifactId>commons-lang3</artifactId>
                 <version>${commons-lang3.version}</version>
             </dependency>
-
             <dependency>
                 <groupId>commons-io</groupId>
                 <artifactId>commons-io</artifactId>
@@ -271,12 +213,11 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
-
     <dependencies>
         <dependency>
             <groupId>cn.iocoder.spring-ai</groupId>
             <artifactId>spring-ai-commons</artifactId>
-            <version>2.1.1-jdk8-SNAPSHOT</version>
+            <version>2.1.1-jdk8-preview-20261202</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -299,7 +240,6 @@
             <optional>true</optional>
         </dependency>
     </dependencies>
-
     <repositories>
         <repository>
             <snapshots>
@@ -362,7 +302,7 @@
                                 <argument>--source</argument>
                                 <argument>17</argument>
                                 <argument>-cp</argument>
-                                <classpath></classpath>
+                                <classpath />
                                 <argument>${maven.multiModuleProjectDirectory}/compatibility/java8/Java8SourceGenerator.java</argument>
                                 <argument>${project.basedir}/src/main/java</argument>
                                 <argument>${project.build.directory}/generated-sources/java8</argument>
@@ -381,7 +321,7 @@
                                 <argument>--source</argument>
                                 <argument>17</argument>
                                 <argument>-cp</argument>
-                                <classpath></classpath>
+                                <classpath />
                                 <argument>${maven.multiModuleProjectDirectory}/compatibility/java8/Java8SourceGenerator.java</argument>
                                 <argument>${project.basedir}/src/test/java</argument>
                                 <argument>${project.build.directory}/generated-test-sources/java8</argument>
@@ -478,7 +418,7 @@
                 <version>${spotless.version}</version>
                 <configuration>
                     <java>
-                        <removeUnusedImports></removeUnusedImports>
+                        <removeUnusedImports />
                     </java>
                 </configuration>
                 <executions>
@@ -595,16 +535,12 @@
                 <version>${maven-surefire-plugin.version}</version>
                 <configuration>
                     <argLine>${surefireArgLine}</argLine>
-
                     <useFile>false</useFile>
                     <trimStackTrace>false</trimStackTrace>
-
                     <!-- Show test timing information -->
                     <reportFormat>plain</reportFormat>
-
                     <!-- Output test execution times in the logs -->
                     <redirectTestOutputToFile>false</redirectTestOutputToFile>
-
                     <!-- Ignore missing test patterns -->
                     <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>
                 </configuration>
@@ -694,7 +630,6 @@
         <sourceDirectory>${project.build.directory}/generated-sources/java8</sourceDirectory>
         <testSourceDirectory>${project.build.directory}/generated-test-sources/java8</testSourceDirectory>
     </build>
-
     <reporting>
         <plugins>
             <plugin>
@@ -703,12 +638,10 @@
             </plugin>
         </plugins>
     </reporting>
-
     <profiles>
         <profile>
             <id>release</id>
-
-            <distributionManagement></distributionManagement>
+            <distributionManagement />
             <build>
                 <plugins>
                     <plugin>
@@ -729,7 +662,6 @@
                             </execution>
                         </executions>
                     </plugin>
-
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-gpg-plugin</artifactId>
@@ -743,7 +675,6 @@
                             </execution>
                         </executions>
                     </plugin>
-
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>flatten-maven-plugin</artifactId>
@@ -782,5 +713,11 @@
             </build>
         </profile>
     </profiles>
-
+    <url>https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/v2.1.0.2-jdk8-preview-20261202</url>
+    <scm>
+        <connection>scm:git:https://github.com/yudaocode/yudao-spring-ai-alibaba.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/yudaocode/yudao-spring-ai-alibaba.git</developerConnection>
+        <url>https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/v2.1.0.2-jdk8-preview-20261202</url>
+        <tag>v2.1.0.2-jdk8-preview-20261202</tag>
+    </scm>
 </project>
