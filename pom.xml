@@ -1,31 +1,12 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!--
-  ~ Copyright 2024-2026 the original author or authors.
-  ~
-  ~ Licensed under the Apache License, Version 2.0 (the "License");
-  ~ you may not use this file except in compliance with the License.
-  ~ You may obtain a copy of the License at
-  ~
-  ~ https://www.apache.org/licenses/LICENSE-2.0
-  ~
-  ~ Unless required by applicable law or agreed to in writing, software
-  ~ distributed under the License is distributed on an "AS IS" BASIS,
-  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  ~ See the License for the specific language governing permissions and
-  ~ limitations under the License.
--->
+<?xml version='1.0' encoding='utf-8'?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>cn.iocoder.spring-ai-alibaba</groupId>
     <artifactId>spring-ai-alibaba</artifactId>
     <version>${revision}</version>
-
     <packaging>pom</packaging>
-
     <name>Spring AI Alibaba</name>
     <description>Building AI applications with Spring Boot</description>
-    <url>https://github.com/alibaba/spring-ai-alibaba</url>
-
     <organization>
         <name>Alibaba Cloud Inc.</name>
         <url>https://java2ai.com</url>
@@ -46,7 +27,6 @@
             <organizationUrl>https://aliyun.com</organizationUrl>
         </developer>
     </developers>
-
     <modules>
         <module>extensions</module>
         <module>spring-ai-alibaba-bom</module>
@@ -55,7 +35,6 @@
         <module>spring-ai-alibaba-studio</module>
         <module>spring-ai-alibaba-sandbox</module>
         <module>spring-ai-alibaba-admin</module>
-
         <!-- Spring AI Alibaba Spring Boot Starters -->
         <module>spring-boot-starters/spring-ai-alibaba-starter-a2a-nacos</module>
         <module>spring-boot-starters/spring-ai-alibaba-starter-config-nacos</module>
@@ -63,12 +42,6 @@
         <module>spring-boot-starters/spring-ai-alibaba-starter-builtin-nodes</module>
         <module>spring-boot-starters/spring-ai-alibaba-starter-agentscope</module>
     </modules>
-
-    <scm>
-        <connection>git://github.com/alibaba/spring-ai-alibaba.git</connection>
-        <developerConnection>git@github.com:alibaba/spring-ai-alibaba.git</developerConnection>
-        <url>https://github.com/alibaba/spring-ai-alibaba</url>
-    </scm>
     <issueManagement>
         <system>Github Issues</system>
         <url>https://github.com/alibaba/spring-ai-alibaba/issues</url>
@@ -77,75 +50,53 @@
         <system>Github Actions</system>
         <url>https://github.com/alibaba/spring-ai-alibaba/actions</url>
     </ciManagement>
-
     <distributionManagement>
         <snapshotRepository>
             <id>snapshots</id>
             <url>http://mvnrepo.alibaba-inc.com/mvn/snapshots</url>
         </snapshotRepository>
     </distributionManagement>
-
     <properties>
-
         <!-- Spring AI Alibaba Version -->
-        <revision>2.1.0.2-jdk25-SNAPSHOT</revision>
-
+        <revision>2.1.0.2-jdk25-preview-20261202</revision>
         <!-- Maven project basic config -->
         <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
-
         <!-- Spring version -->
-        <spring-ai.version>2.1.1-jdk25-SNAPSHOT</spring-ai.version>
-        <spring-ai-alibaba-extensions.version>1.1.2.2-jdk25-SNAPSHOT</spring-ai-alibaba-extensions.version>
+        <spring-ai.version>2.1.1-jdk25-preview-20261202</spring-ai.version>
+        <spring-ai-alibaba-extensions.version>1.1.2.2-jdk25-20261202</spring-ai-alibaba-extensions.version>
         <spring-boot.version>4.2.0</spring-boot.version>
         <springdoc-openapi.version>2.8.8</springdoc-openapi.version>
-
         <!-- DashScope SDK Version -->
         <dashscope-sdk-java.version>2.23.7</dashscope-sdk-java.version>
-
         <!-- Nacos -->
         <nacos3.version>3.3.0</nacos3.version>
         <nacos-client-mse-extension.version>1.0.7</nacos-client-mse-extension.version>
         <guava.version>33.8.0-jre</guava.version>
         <spring-alibaba-nacos-config.version>2023.0.1.3</spring-alibaba-nacos-config.version>
-
         <!-- Redis -->
         <redisson.version>3.52.0</redisson.version>
-
         <!-- Json -->
         <gson.version>2.10.1</gson.version>
         <fastjson.version>2.0.58</fastjson.version>
-
         <okhttp.version>4.12.0</okhttp.version>
-
         <async-generator.version>3.2.0</async-generator.version>
-
         <commons-codec.version>1.17.0</commons-codec.version>
         <commons-exec.version>1.3</commons-exec.version>
         <commons-collections4.version>4.4</commons-collections4.version>
-
         <opennlp-tools.version>2.3.3</opennlp-tools.version>
-
         <json-schema-validator.version>3.0.1</json-schema-validator.version>
         <json-path.version>2.9.0</json-path.version>
-
         <jedis.version>5.2.0</jedis.version>
-
         <ojdbc-provider-oson.version>1.0.6</ojdbc-provider-oson.version>
-
         <commons-collections.version>3.2.2</commons-collections.version>
-
         <commons-io.version>2.21.0</commons-io.version>
-
         <commons-lang3.version>3.20.0</commons-lang3.version>
-
         <webdrivermanager.version>6.1.0</webdrivermanager.version>
-
         <poi.version>5.4.0</poi.version>
-
         <mcp.version>2.2.0</mcp.version>
         <testcontainers.version>1.21.3</testcontainers.version>
         <jetbrains-annotations.version>24.1.0</jetbrains-annotations.version>
@@ -153,17 +104,13 @@
         <mcp.sdk.version>${mcp.version}</mcp.sdk.version>
         <opentelemetry.version>1.38.0</opentelemetry.version>
         <a2a-sdk.version>0.2.5</a2a-sdk.version>
-
         <!-- JSpecify Version -->
         <jspecify.version>1.0.0</jspecify.version>
-
         <graalvm.polyglot.version>24.2.1</graalvm.polyglot.version>
-
         <!-- CheckStyle Plugin -->
         <disable.checks>false</disable.checks>
         <!-- Unit Test Config -->
         <surefireArgLine>-Xms512m -Xmx1024m</surefireArgLine>
-
         <!-- plugin versions -->
         <maven-enforcer-plugin.version>3.6.2</maven-enforcer-plugin.version>
         <!-- The version (range) of the JDK we want to use to compile. -->
@@ -187,19 +134,15 @@
         <sorter-maven-plugin.version>1.0.1</sorter-maven-plugin.version>
         <maven-gpg-plugin.version>3.0.1</maven-gpg-plugin.version>
         <maven.deploy.skip>false</maven.deploy.skip>
-
         <!-- CheckStyle Maven Plugin -->
         <maven-checkstyle-plugin.version>3.5.0</maven-checkstyle-plugin.version>
         <maven-checkstyle-plugin.failsOnError>true</maven-checkstyle-plugin.failsOnError>
         <maven-checkstyle-plugin.failOnViolation>true</maven-checkstyle-plugin.failOnViolation>
         <puppycrawl-tools-checkstyle.version>9.3</puppycrawl-tools-checkstyle.version>
         <spotless.version>2.44.5</spotless.version>
-
         <central.publishing.maven.version>0.7.0</central.publishing.maven.version>
-
         <slf4j.version>2.0.17</slf4j.version>
     </properties>
-
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -243,7 +186,6 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-
             <!-- Nacos Java clients -->
             <dependency>
                 <groupId>com.alibaba.nacos</groupId>
@@ -260,7 +202,6 @@
                 <artifactId>nacos-client-mse-extension</artifactId>
                 <version>${nacos-client-mse-extension.version}</version>
             </dependency>
-
             <!-- A2A SDK Dependencies -->
             <dependency>
                 <groupId>io.github.a2asdk</groupId>
@@ -302,14 +243,12 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
-
     <dependencies>
         <dependency>
             <groupId>org.jspecify</groupId>
             <artifactId>jspecify</artifactId>
         </dependency>
     </dependencies>
-
     <repositories>
         <repository>
             <snapshots>
@@ -328,7 +267,6 @@
             <url>https://repo.spring.io/snapshot</url>
         </repository>
     </repositories>
-
     <build>
         <pluginManagement>
             <plugins>
@@ -398,7 +336,7 @@
                 <version>${spotless.version}</version>
                 <configuration>
                     <java>
-                        <removeUnusedImports></removeUnusedImports>
+                        <removeUnusedImports />
                     </java>
                 </configuration>
                 <executions>
@@ -464,7 +402,7 @@
                                 <requireJavaVersion>
                                     <version>${compiler.jdk.version}</version>
                                 </requireJavaVersion>
-                                <banDuplicatePomDependencyVersions></banDuplicatePomDependencyVersions>
+                                <banDuplicatePomDependencyVersions />
                                 <requireMavenVersion>
                                     <version>[3.9.1,)</version>
                                 </requireMavenVersion>
@@ -516,16 +454,12 @@
                 <version>${maven-surefire-plugin.version}</version>
                 <configuration>
                     <argLine>${surefireArgLine}</argLine>
-
                     <useFile>false</useFile>
                     <trimStackTrace>false</trimStackTrace>
-
                     <!-- Show test timing information -->
                     <reportFormat>plain</reportFormat>
-
                     <!-- Output test execution times in the logs -->
                     <redirectTestOutputToFile>false</redirectTestOutputToFile>
-
                     <!-- Ignore missing test patterns -->
                     <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>
                 </configuration>
@@ -613,7 +547,6 @@
             </plugin>
         </plugins>
     </build>
-
     <reporting>
         <plugins>
             <plugin>
@@ -622,12 +555,10 @@
             </plugin>
         </plugins>
     </reporting>
-
     <profiles>
         <profile>
             <id>release</id>
-
-            <distributionManagement></distributionManagement>
+            <distributionManagement />
             <build>
                 <plugins>
                     <plugin>
@@ -646,7 +577,6 @@
                             </execution>
                         </executions>
                     </plugin>
-
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-gpg-plugin</artifactId>
@@ -660,7 +590,6 @@
                             </execution>
                         </executions>
                     </plugin>
-
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>flatten-maven-plugin</artifactId>
@@ -699,5 +628,11 @@
             </build>
         </profile>
     </profiles>
-
+    <url>https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/v2.1.0.2-jdk25-preview-20261202</url>
+    <scm>
+        <connection>scm:git:https://github.com/yudaocode/yudao-spring-ai-alibaba.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/yudaocode/yudao-spring-ai-alibaba.git</developerConnection>
+        <url>https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/v2.1.0.2-jdk25-preview-20261202</url>
+        <tag>v2.1.0.2-jdk25-preview-20261202</tag>
+    </scm>
 </project>

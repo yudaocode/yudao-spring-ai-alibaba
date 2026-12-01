@@ -1,42 +1,16 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<!--
-  ~ Copyright 2024-2026 the original author or authors.
-  ~
-  ~ Licensed under the Apache License, Version 2.0 (the "License");
-  ~ You may not use this file except in compliance with the License.
-  ~ You may obtain a copy of the License at
-  ~
-  ~     http://www.apache.org/licenses/LICENSE-2.0
-  ~
-  ~ Unless required by applicable law or agreed to in writing, software
-  ~ distributed under the License is distributed on an "AS IS" BASIS,
-  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  ~ See the License for the specific language governing permissions and
-  ~ limitations under the License.
---><project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-
     <groupId>cn.iocoder.spring-ai-alibaba</groupId>
     <artifactId>spring-ai-alibaba-bom</artifactId>
-    <version>1.1.2.2-jdk25-SNAPSHOT</version>
-
+    <version>2.1.0.2-jdk25-preview-20261202</version>
     <packaging>pom</packaging>
-
     <name>Spring AI Alibaba Bom</name>
-    <url>https://github.com/alibaba/spring-ai-alibaba</url>
     <description>Bill of Materials POM (BOM) for the Spring AI Alibaba modules</description>
-
     <organization>
         <name>Alibaba Cloud Inc.</name>
         <url>https://java2ai.com</url>
     </organization>
-
-    <scm>
-        <url>https://github.com/alibaba/spring-ai-alibaba</url>
-        <connection>git://github.com/alibaba/spring-ai-alibaba.git</connection>
-        <developerConnection>git@github.com:alibaba/spring-ai-alibaba.git</developerConnection>
-    </scm>
-
     <issueManagement>
         <system>Github Issues</system>
         <url>https://github.com/alibaba/spring-ai-alibaba/issues</url>
@@ -52,7 +26,6 @@
             <distribution>repo</distribution>
         </license>
     </licenses>
-
     <developers>
         <developer>
             <id>chickenlj</id>
@@ -62,9 +35,8 @@
             <organizationUrl>https://aliyun.com</organizationUrl>
         </developer>
     </developers>
-
     <properties>
-        <spring-ai-alibaba-core.version>2.1.0.2-jdk25-SNAPSHOT</spring-ai-alibaba-core.version>
+        <spring-ai-alibaba-core.version>2.1.0.2-jdk25-preview-20261202</spring-ai-alibaba-core.version>
         <!-- Plugin Versions -->
         <maven-compiler-plugin.version>3.11.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.1.2</maven-surefire-plugin.version>
@@ -81,24 +53,17 @@
         <maven-project-info-reports-plugin.version>3.4.5</maven-project-info-reports-plugin.version>
         <maven-jar-plugin.version>3.3.0</maven-jar-plugin.version>
         <spring-javaformat-maven-plugin.version>0.0.39</spring-javaformat-maven-plugin.version>
-
         <!-- Maven Central Portal -->
         <central.publishing.maven.version>0.7.0</central.publishing.maven.version>
     </properties>
-
     <dependencyManagement>
         <dependencies>
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-extensions-bom</artifactId>
-                <version>${project.version}</version>
+                <version>1.1.2.2-jdk25-20261202</version>
                 <type>pom</type>
                 <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>cn.iocoder.spring-ai-alibaba</groupId>
-                <artifactId>spring-ai-alibaba-starter-agentscope</artifactId>
-                <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
@@ -115,30 +80,21 @@
                 <artifactId>spring-ai-alibaba-starter-graph-observation</artifactId>
                 <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
-
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-agent-framework</artifactId>
                 <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
-
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-graph-core</artifactId>
                 <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
-
             <!-- Spring AI Alibaba Studio -->
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
                 <artifactId>spring-ai-alibaba-studio</artifactId>
                 <version>${spring-ai-alibaba-core.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>cn.iocoder.spring-ai-alibaba</groupId>
-                <artifactId>spring-ai-alibaba-sandbox</artifactId>
-                <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>cn.iocoder.spring-ai-alibaba</groupId>
@@ -156,9 +112,7 @@
                 <version>${spring-ai-alibaba-core.version}</version>
             </dependency>
         </dependencies>
-
     </dependencyManagement>
-
     <build>
         <plugins>
             <plugin>
@@ -254,7 +208,7 @@
                 <version>2.44.5</version>
                 <configuration>
                     <java>
-                        <removeUnusedImports/>
+                        <removeUnusedImports />
                     </java>
                 </configuration>
                 <executions>
@@ -274,7 +228,6 @@
             </plugin>
         </plugins>
     </build>
-
     <profiles>
         <profile>
             <id>license</id>
@@ -298,7 +251,7 @@
                         <configuration>
                             <properties>
                                 <owner>the original author or authors.</owner>
-                                <email/>
+                                <email />
                                 <year>2024</year>
                             </properties>
                             <quiet>true</quiet>
@@ -330,7 +283,6 @@
                             </excludes>
                         </configuration>
                     </plugin>
-
                 </plugins>
             </build>
         </profile>
@@ -521,7 +473,6 @@
             </distributionManagement>
         </profile>
     </profiles>
-
     <repositories>
         <repository>
             <id>spring-milestones</id>
@@ -555,12 +506,17 @@
             </snapshots>
         </repository>
     </repositories>
-
     <distributionManagement>
         <snapshotRepository>
             <id>snapshots</id>
             <url>http://mvnrepo.alibaba-inc.com/mvn/snapshots</url>
         </snapshotRepository>
     </distributionManagement>
-
+    <url>https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/v2.1.0.2-jdk25-preview-20261202</url>
+    <scm>
+        <connection>scm:git:https://github.com/yudaocode/yudao-spring-ai-alibaba.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/yudaocode/yudao-spring-ai-alibaba.git</developerConnection>
+        <url>https://github.com/yudaocode/yudao-spring-ai-alibaba/tree/v2.1.0.2-jdk25-preview-20261202</url>
+        <tag>v2.1.0.2-jdk25-preview-20261202</tag>
+    </scm>
 </project>
