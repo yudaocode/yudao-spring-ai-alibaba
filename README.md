@@ -13,6 +13,10 @@ Extensions 继续使用本仓内的兼容制品 `1.1.2.2-jdk25-SNAPSHOT`。
 
 # yudao-spring-ai-alibaba
 
+## 五库组合使用（开发分支，尚未发布）
+
+Admin Core 由宿主选择日志实现，无需为 Swagger 单独指定 Logback。Nacos MSE 使用 Bouncy Castle `jdk18on` 1.87 和 GlassFish JAXB Runtime。与 Spring AI、AgentScope、LangChain4j、LangGraph4j 一起使用时，避免额外引入 `jdk15on` 或旧 JAXB 实现。Protobuf 的版本选择保持原样。
+
 ## Maven 最新发布（2026-12-18）
 
 按宿主环境选择 `cn.iocoder.spring-ai-alibaba:spring-ai-alibaba-bom` 版本。

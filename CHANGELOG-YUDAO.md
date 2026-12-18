@@ -1,5 +1,11 @@
 # 芋道兼容版变更日志
 
+## 未发布（2026-12-19）
+
+- 排除 Swagger Inflector 传递的 Logback，合并重复的 Swagger 注解和 URL 解析类。
+- Nacos MSE 与 Admin、Tika 共用 Bouncy Castle 和 JAXB 实现。
+- Boot 4.2.0、4.2.1 / JDK 25 完成五库组合验证。Nacos Starter 与 Admin Core 共 108 项测试通过。
+
 ## 2.1.0.2-jdk25-preview-20261218
 
 - 目标环境为 Spring Boot 4.2.0 和 JDK 17、25。
