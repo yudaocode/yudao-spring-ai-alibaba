@@ -51,6 +51,12 @@ class DatabaseStoreDialectDockerTest {
         try (OracleContainer oracle = new OracleContainer("gvenzl/oracle-free:23.7-slim-faststart")
                 .withUsername("testuser")
                 .withPassword("testpwd")) {
+            String dataVolume = System.getProperty("test.oracle.dataVolume");
+            if (dataVolume != null) {
+                oracle.withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withBinds(
+                        new com.github.dockerjava.api.model.Bind(dataVolume,
+                                new com.github.dockerjava.api.model.Volume("/opt/oracle/oradata"))));
+            }
             oracle.start();
             verifyStore(oracle.getJdbcUrl(), oracle.getUsername(), oracle.getPassword());
         }
