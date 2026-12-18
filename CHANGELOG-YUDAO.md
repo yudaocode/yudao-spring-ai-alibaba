@@ -1,7 +1,11 @@
 # 芋道兼容版变更日志
 
-## 未发布 · 2026-12-18
+## 2.1.0.2-jdk8-preview-20261218
 
+- 目标环境为 Spring Boot 2.7.18 和 JDK 8。
+- 上游提交 `9e9d9b076a46`，兼容分支提交 `22a5116e24f5`。
+- 同批模块版本为 `1.1.2.2-jdk8-20261218`。
+- 已从 Maven Central 逐一回读主 JAR 与 POM，SHA-256 均与签名清单一致。
 - Boot 2 / JDK 8 全量回归（2026-12-18）覆盖 37 个模块，修复后分批安装通过。8,825 项通过，345 项跳过。AgentNode 分别设置系统与用户提示词，补验了空缓存计数序列化、PostgreSQL 检查点及 Oracle 存储。Oracle 测试可用 `-Dtest.oracle.dataVolume` 指定已准备好的独立测试卷。
 
 - 同步上游 `9e9d9b076`，开发分支依赖 Spring AI `2.1.2-jdk8-SNAPSHOT`。新增 Durable starter，Admin Start 使用同分支的 Observation 扩展。
