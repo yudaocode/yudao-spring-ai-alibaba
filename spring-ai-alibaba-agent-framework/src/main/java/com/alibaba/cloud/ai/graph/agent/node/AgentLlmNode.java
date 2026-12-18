@@ -23,6 +23,8 @@ import com.alibaba.cloud.ai.graph.GraphLifecycleListener;
 import com.alibaba.cloud.ai.graph.action.NodeActionWithConfig;
 import com.alibaba.cloud.ai.graph.agent.context.CheckpointContextCompaction;
 import com.alibaba.cloud.ai.graph.agent.context.ContextWindowPolicy;
+import com.alibaba.cloud.ai.graph.agent.hook.modelcalllimit.ModelCallLimitExceededException;
+import com.alibaba.cloud.ai.graph.agent.hook.modelcalllimit.ModelCallLimitHook;
 import com.alibaba.cloud.ai.graph.serializer.AgentInstructionMessage;
 import com.alibaba.cloud.ai.graph.utils.TypeRef;
 import com.alibaba.cloud.ai.graph.utils.FinishReasonMetadata;
@@ -100,6 +102,8 @@ public class AgentLlmNode implements NodeActionWithConfig {
 
 	private final StructuredOutputFormat structuredOutput;
 
+	private ModelCallLimitHook modelCallLimit;
+
 	private ChatClient chatClient;
 
 	private String systemPrompt;
@@ -157,6 +161,18 @@ public class AgentLlmNode implements NodeActionWithConfig {
 
 	public void setModelInterceptors(List<ModelInterceptor> modelInterceptors) {
 		this.modelInterceptors = modelInterceptors;
+	}
+
+	public boolean hasStructuredOutput() {
+		return structuredOutput != null;
+	}
+
+	public void setStructuredCallLimit(ModelCallLimitHook hook) {
+		setModelCallLimit(hook);
+	}
+
+	public void setModelCallLimit(ModelCallLimitHook hook) {
+		this.modelCallLimit = hook;
 	}
 
 	public void setStreamingOutputFilters(List<UnaryOperator<AssistantMessage>> filters) {
@@ -234,10 +250,11 @@ public class AgentLlmNode implements NodeActionWithConfig {
 		var initialOptions = this.chatOptions != null
 				? this.chatOptions.mutate().toolCallbacks(configuredCallbacks).build() : null;
 		var scope = new RequestToolScope(agentName, configuredCallbacks);
+		var budget = modelCallLimit == null ? null : modelCallLimit.startStructuredTurn(state, config, updatedState);
 		var structuredAdvisor = structuredOutput == null ? null
 				: new StructuredOutputAdvisor(structuredOutput, agentName,
 						state.value(GraphLifecycleListener.EXECUTION_ID_KEY, String.class).orElse(""),
-						this::augmentUserMessage, config.mergeReasoningContent());
+						this::augmentUserMessage, config.mergeReasoningContent(), budget);
 		ModelRequest.Builder requestBuilder = ModelRequest.builder()
 				.messages(messages)
 				.options(initialOptions)
@@ -276,7 +293,7 @@ public class AgentLlmNode implements NodeActionWithConfig {
 						}
 					}
 					Flux<ChatResponse> chatResponseFlux = buildChatClientRequestSpec(request, modelRequest,
-							configuredCallbacks, scope, structuredAdvisor).stream().chatResponse();
+							configuredCallbacks, scope, structuredAdvisor, budget).stream().chatResponse();
 					if (enableReasoningLog && streamingOutputFilters.isEmpty()) {
 						chatResponseFlux = chatResponseFlux.doOnNext(chatResponse -> {
 							if (chatResponse != null && chatResponse.getResult() != null && chatResponse.getResult().getOutput() != null) {
@@ -324,8 +341,9 @@ public class AgentLlmNode implements NodeActionWithConfig {
 				}
 			}
 			if (output instanceof Flux<?> chunks) {
-				output = chunks.map(chunk -> chunk instanceof ChatResponse response
+				Flux<Object> marked = chunks.map(chunk -> chunk instanceof ChatResponse response
 						? markStreamedResponse(response, scope, config) : chunk);
+				output = budget == null ? marked : marked.onErrorMap(RuntimeException.class, budget::failed);
 			}
 			else if (output instanceof AssistantMessage assistant && assistant.hasToolCalls()) {
 				output = scope.mark(assistant, config);
@@ -346,7 +364,7 @@ public class AgentLlmNode implements NodeActionWithConfig {
 					}
 
 					ChatResponse response = buildChatClientRequestSpec(request, modelRequest, configuredCallbacks,
-							scope, structuredAdvisor).call().chatResponse();
+							scope, structuredAdvisor, budget).call().chatResponse();
 
 					AssistantMessage responseMessage = new AssistantMessage("Empty response from model for unknown reason");
 					if (response != null && response.getResult() != null && response.getResult().getOutput() != null) {
@@ -360,7 +378,8 @@ public class AgentLlmNode implements NodeActionWithConfig {
 
 					return ModelResponse.of(responseMessage, response);
 				} catch (RuntimeException e) {
-					if (propagateModelErrors || request.getModelTarget() != null) {
+					if (propagateModelErrors || request.getModelTarget() != null
+							|| e instanceof ModelCallLimitExceededException) {
 						throw e;
 					}
 					logger.error("Exception during invoking model call: ", e);
@@ -377,7 +396,16 @@ public class AgentLlmNode implements NodeActionWithConfig {
 			}
 
 			// Execute the chained handler
-			ModelResponse modelResponse = chainedHandler.call(modelRequest);
+			ModelResponse modelResponse;
+			try {
+				modelResponse = chainedHandler.call(modelRequest);
+			}
+			catch (RuntimeException error) {
+				if (budget == null) {
+					throw error;
+				}
+				throw budget.failed(error);
+			}
 			Usage tokenUsage = modelResponse.getChatResponse() != null ? modelResponse.getChatResponse().getMetadata()
 					.getUsage() : new EmptyUsage();
 
@@ -545,7 +573,7 @@ public class AgentLlmNode implements NodeActionWithConfig {
 
 	private ChatClient.ChatClientRequestSpec buildChatClientRequestSpec(ModelRequest request,
 			ModelRequest originalRequest, List<ToolCallback> configuredCallbacks, RequestToolScope scope,
-			StructuredOutputAdvisor structuredAdvisor) {
+			StructuredOutputAdvisor structuredAdvisor, ModelCallLimitHook.StructuredTurn budget) {
 		var options = request.getOptions();
 		var originalOptions = originalRequest.getOptions();
 		var optionCallbacks = options != null ? options.getToolCallbacks() : null;
@@ -567,8 +595,7 @@ public class AgentLlmNode implements NodeActionWithConfig {
 				.advisors(this.advisors);
 		var prepare = scope.prepareAdvisor(requestCallbacks, request.getDynamicToolCallbacks(), replaceDefaults,
 				selection, targetOptions);
-		var capture = scope.captureAdvisor(selection, policy, targetModel,
-				structuredAdvisor == null ? null : structuredAdvisor.resultTool());
+		var capture = scope.captureAdvisor(selection, policy, targetModel, structuredAdvisor, budget);
 		if (structuredAdvisor != null) {
 			promptSpec.advisors(structuredAdvisor);
 		}

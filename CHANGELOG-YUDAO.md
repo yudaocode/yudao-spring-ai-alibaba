@@ -1,5 +1,11 @@
 # 芋道兼容版变更日志
 
+## 未发布 · 2026-12-18
+
+- 同步上游 `9e9d9b076`，开发分支依赖 Spring AI `2.1.2-jdk17-SNAPSHOT`。新增 Durable starter，Admin Start 使用同分支的 Observation 扩展。
+- AgentScope 原生会话需要在 RunnableConfig 中同时设置 `threadId` 和 `userId` 元数据。匿名调用按次隔离。迁移已有会话时，请用 `AgentScopeAgent.sessionId(threadId, namespace)` 计算新地址，旧的 `threadId_agentName` 不会自动迁移。
+- 通过 Graph、Agent、Durable 和 AgentScope 定向回归。保留上游条件跳过的用例。
+
 ## 2.1.0.2-jdk17-preview-20261202
 - 目标环境为 Spring Boot 3.5.15 和 JDK 17、25。
 - 同步 Graph 托管及事务检查点、升级桥接、工具权限与长期偏好记忆。

@@ -1,8 +1,10 @@
 <!-- YUDAO-COMPATIBILITY-INTRO-BEGIN -->
 
-源码已对齐官方 `3d4fdfdc5`，本分支依赖 Spring AI `2.1.1-jdk17-SNAPSHOT`。Boot 3.5.15／JDK 17 的 Graph Checkpoint Saver 真库测试 44 项通过。
+同步上游 `9e9d9b076`，开发分支依赖 Spring AI `2.1.2-jdk17-SNAPSHOT`。新增 Durable starter，Admin Start 使用同分支的 Observation 扩展。
 
-本轮验证 Graph 执行事件、检查点、结构化输出和 Nacos／AgentScope starter。Extensions 继续使用本仓内的兼容制品 `1.1.2.2-jdk17-SNAPSHOT`。
+AgentScope 原生会话需要在 RunnableConfig 中同时设置 `threadId` 和 `userId` 元数据。匿名调用按次隔离。迁移已有会话时，请用 `AgentScopeAgent.sessionId(threadId, namespace)` 计算新地址，旧的 `threadId_agentName` 不会自动迁移。
+
+Extensions 继续使用本仓内的兼容制品 `1.1.2.2-jdk17-SNAPSHOT`。
 
 > 版本命名：保留当前源码基线的官方版本号；共用现代制品不加 JDK 后缀，隔离维护的兼容路线添加 `jdk8` / `jdk17` / `jdk25`。开发版本使用 SNAPSHOT。JDK 路线后缀不等于最低字节码版本，框架依赖仍按 Boot 版本选择。
 > 完整版本规则与预览命名见 [VERSIONING.md](VERSIONING.md)。
@@ -214,7 +216,7 @@ Use Graph Core directly when the application needs to define its own control flo
 - **Multi-agent orchestration** — Compose agents with sequential, parallel, routing, loop, and supervisor patterns. [Multi-agent guide](https://java2ai.com/en/docs/frameworks/agent-framework/advanced/multi-agent/)
 - **Context engineering and memory** — Manage model context, reuse conversation history, and retrieve long-term memory. [Context engineering](https://java2ai.com/en/docs/frameworks/agent-framework/advanced/context-engineering/) · [Memory](https://java2ai.com/en/docs/frameworks/agent-framework/advanced/memory/)
 - **RAG** — Retrieve evidence in agent or graph workflows. [RAG guide](https://java2ai.com/en/docs/frameworks/agent-framework/advanced/rag/) · [Bailian RAG example](./examples/bailian-rag)
-- **Tool permissions and human approval** — Control tool execution and pause a workflow for a decision. [Human-in-the-loop guide](https://java2ai.com/en/docs/frameworks/agent-framework/advanced/human-in-the-loop/) · [Tool permissions example](./examples/documentation#tool-permissions)
+- **Tool permissions and human approval** — By default, ReactAgent allows tool calls, including MCP tools. Configure a policy to deny calls or require approval. [Human-in-the-loop guide](https://java2ai.com/en/docs/frameworks/agent-framework/advanced/human-in-the-loop/) · [Permission defaults and configuration](./examples/documentation#tool-permissions)
 - **Checkpoints and recovery** — Continue conversations and paused workflows, or inspect earlier state. [Checkpoint guide](https://java2ai.com/en/docs/frameworks/graph-core/core/persistence/)
 - **Streaming** — Stream model output, tool progress, and workflow events. [Streaming guide](https://java2ai.com/en/docs/frameworks/graph-core/core/streaming/) · [Typed events](./docs/streaming-events.md)
 - **Multimodal and voice agents** — Work with images and audio, or build a real-time voice agent. [Multimodal example](./examples/multimodal) · [Voice agent example](./examples/voice-agent)
