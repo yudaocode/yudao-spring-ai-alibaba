@@ -71,7 +71,7 @@
 		<profile>
 			<id>saa-adapter</id>
 			<properties>
-				<agentscope.version>2.1.0-SNAPSHOT</agentscope.version>
+				<agentscope.version>2.1.0-preview-20261218</agentscope.version>
 				<validator.version>3.0.1</validator.version>
 			</properties>
 			<dependencies>
