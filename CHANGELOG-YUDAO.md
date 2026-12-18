@@ -2,6 +2,8 @@
 
 ## 未发布 · 2026-12-18
 
+- Boot 2 / JDK 8 全量回归（2026-12-18）覆盖 37 个模块，修复后分批安装通过。8,825 项通过，345 项跳过。AgentNode 分别设置系统与用户提示词，补验了空缓存计数序列化、PostgreSQL 检查点及 Oracle 存储。Oracle 测试可用 `-Dtest.oracle.dataVolume` 指定已准备好的独立测试卷。
+
 - 同步上游 `9e9d9b076`，开发分支依赖 Spring AI `2.1.2-jdk8-SNAPSHOT`。新增 Durable starter，Admin Start 使用同分支的 Observation 扩展。
 - AgentScope 原生会话需要在 RunnableConfig 中同时设置 `threadId` 和 `userId` 元数据。匿名调用按次隔离。迁移已有会话时，请用 `AgentScopeAgent.sessionId(threadId, namespace)` 计算新地址，旧的 `threadId_agentName` 不会自动迁移。
 - 通过 Graph、Agent、Durable 和 AgentScope 定向回归。保留上游条件跳过的用例。

@@ -127,11 +127,14 @@ public class AgentNode implements NodeAction {
 				// Retry mechanism
 				try {
 					yield this.retryTemplate.execute(context -> {
-						String content = this.chatClient.prompt(systemPrompt)
-							.tools(this.toolCallbacks)
-							.user(userPrompt)
-							.call()
-							.content();
+						ChatClient.ChatClientRequestSpec request = this.chatClient.prompt().tools(this.toolCallbacks);
+						if (StringUtils.hasText(systemPrompt)) {
+							request = request.system(systemPrompt);
+						}
+						if (StringUtils.hasText(userPrompt)) {
+							request = request.user(userPrompt);
+						}
+						String content = request.call().content();
 						if (content == null) {
 							logger.warn("ChatClient Call Return Null...");
 							throw new RuntimeException("ChatClient Call Return Null...");

@@ -93,7 +93,8 @@ class PostgresCheckpointOffloadTest {
 	private static final String LARGE = "documents";
 
 	@Container
-	static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17-alpine");
+	static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17-alpine")
+		.withTmpFs(java.util.Collections.singletonMap("/var/lib/postgresql/data", "rw,size=512m"));
 
 	private final String namespace = UUID.randomUUID().toString();
 
