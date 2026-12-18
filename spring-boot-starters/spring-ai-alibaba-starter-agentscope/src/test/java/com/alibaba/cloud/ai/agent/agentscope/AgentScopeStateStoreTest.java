@@ -52,11 +52,11 @@ class AgentScopeStateStoreTest {
 		InMemoryAgentStateStore store = new InMemoryAgentStateStore();
 		ReActAgent.Builder template = ReActAgent.builder().name("local").model(model);
 		AgentScopeAgent agent = AgentScopeAgent.fromBuilder(template).name("writer").stateStore(store).build();
-		RunnableConfig first = RunnableConfig.builder().threadId("thread-one").build();
-		RunnableConfig second = RunnableConfig.builder().threadId("thread-two").build();
+		RunnableConfig first = RunnableConfig.builder().addMetadata("userId", "alice").threadId("thread-one").build();
+		RunnableConfig second = RunnableConfig.builder().addMetadata("userId", "alice").threadId("thread-two").build();
 
 		assertEquals("answer-1", agent.call("first-question", first).getText());
-		assertTrue(store.exists(null, "thread-one_writer"), "State must be saved before call returns");
+		assertTrue(store.exists("alice", AgentScopeAgent.sessionId("thread-one", "writer")), "State must be saved before call returns");
 		assertEquals("answer-2", agent.call("follow-up", first).getText());
 		assertTrue(model.inputs.get(1).contains("first-question"));
 		assertTrue(model.inputs.get(1).contains("answer-1"));
@@ -68,8 +68,8 @@ class AgentScopeStateStoreTest {
 		AgentScopeAgent other = AgentScopeAgent.fromBuilder(template).name("reviewer").stateStore(store).build();
 		assertEquals("answer-4", other.call("other-agent", first).getText());
 		assertFalse(model.inputs.get(3).contains("first-question"));
-		assertTrue(store.exists(null, "thread-one_reviewer"));
-		assertEquals(3, store.listSessionIds(null).size());
+		assertTrue(store.exists("alice", AgentScopeAgent.sessionId("thread-one", "reviewer")));
+		assertEquals(3, store.listSessionIds("alice").size());
 	}
 
 	@Test
@@ -81,10 +81,10 @@ class AgentScopeStateStoreTest {
 			.name("writer")
 			.stateStore(store)
 			.build();
-		RunnableConfig config = RunnableConfig.builder().threadId("failure").build();
+		RunnableConfig config = RunnableConfig.builder().addMetadata("userId", "alice").threadId("failure").build();
 		org.junit.jupiter.api.Assertions.assertThrows(Exception.class, () -> agent.call("failed-question", config));
-		assertTrue(store.exists(null, "failure_writer"));
-		List<String> safe = store.get(null, "failure_writer", "agent_state", io.agentscope.core.state.AgentState.class)
+		assertTrue(store.exists("alice", AgentScopeAgent.sessionId("failure", "writer")));
+		List<String> safe = store.get("alice", AgentScopeAgent.sessionId("failure", "writer"), "agent_state", io.agentscope.core.state.AgentState.class)
 			.orElseThrow()
 			.getContext()
 			.stream()
@@ -110,10 +110,10 @@ class AgentScopeStateStoreTest {
 			.name("writer")
 			.stateStore(store)
 			.build();
-		RunnableConfig config = RunnableConfig.builder().threadId("cancellation").build();
+		RunnableConfig config = RunnableConfig.builder().addMetadata("userId", "alice").threadId("cancellation").build();
 		agent.call("committed-question", config);
 		long committedVersion = store
-			.getVersioned(null, "cancellation_writer", "agent_state", io.agentscope.core.state.AgentState.class)
+			.getVersioned("alice", AgentScopeAgent.sessionId("cancellation", "writer"), "agent_state", io.agentscope.core.state.AgentState.class)
 			.version();
 		model.behavior = "never";
 		reactor.core.Disposable pending = agent.stream("cancelled-question", config).subscribe();
@@ -125,7 +125,7 @@ class AgentScopeStateStoreTest {
 			// then use a new graph wrapper so recovery cannot reuse that in-memory
 			// history.
 			io.agentscope.core.state.VersionedState<io.agentscope.core.state.AgentState> persisted = store
-				.getVersioned(null, "cancellation_writer", "agent_state", io.agentscope.core.state.AgentState.class);
+				.getVersioned("alice", AgentScopeAgent.sessionId("cancellation", "writer"), "agent_state", io.agentscope.core.state.AgentState.class);
 			assertEquals(committedVersion, persisted.version());
 			List<String> committed = persisted.value()
 				.getContext()

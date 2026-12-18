@@ -30,6 +30,8 @@ import org.springframework.lang.Nullable;
 import org.springframework.retry.policy.SimpleRetryPolicy;
 import org.springframework.retry.support.RetryTemplate;
 
+import org.springframework.util.StringUtils;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -81,7 +83,8 @@ public class AgentNode implements NodeAction {
 		this.retryTemplate.setRetryPolicy(retryPolicy);
 
 		// Initialize toolCallbacks
-		this.toolCallbacks = Arrays.stream(toolCallbacks).map(toolCallback -> {
+		ToolCallback[] callbacks = toolCallbacks == null ? new ToolCallback[0] : toolCallbacks;
+		this.toolCallbacks = Arrays.stream(callbacks).map(toolCallback -> {
 			// ToolCalling strategy returns directly after calling the tool, needs to be wrapped to set returnDirect to true
 			if (this.strategy == Strategy.TOOL_CALLING && !toolCallback.getToolMetadata().returnDirect()) {
 				final ToolMetadata toolMetadata = ToolMetadata.builder().returnDirect(true).build();
@@ -117,8 +120,8 @@ public class AgentNode implements NodeAction {
 
 	@Override
 	public Map<String, Object> apply(OverAllState state) throws Exception {
-		String userPrompt = new PromptTemplate(this.userPrompt).render(state.data());
-		String systemPrompt = new PromptTemplate(this.systemPrompt).render(state.data());
+		String userPrompt = render(this.userPrompt, state);
+		String systemPrompt = render(this.systemPrompt, state);
 		String output = switch (this.strategy) {
 			case TOOL_CALLING, REACT -> {
 				// Retry mechanism
@@ -137,12 +140,17 @@ public class AgentNode implements NodeAction {
 					});
 				}
 				catch (Exception e) {
-					logger.error("Attempted to the maximum number of times but still failed!");
+					logger.error("Attempted to the maximum number of times but still failed!", e);
 					yield null;
 				}
 			}
 		};
 		return Map.of(this.outputKey, output == null ? "" : output);
+	}
+
+	private static String render(String template, OverAllState state) {
+		// PromptTemplate rejects an empty template, and an empty prompt means "not set".
+		return StringUtils.hasText(template) ? new PromptTemplate(template).render(state.data()) : "";
 	}
 
 	public static Builder builder() {

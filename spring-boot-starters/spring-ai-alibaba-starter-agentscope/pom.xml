@@ -51,10 +51,16 @@
     </scm>
 
     <properties>
-        <agentscope.version>2.1.0-jdk8-preview-20261119</agentscope.version>
+        <agentscope.version>2.1.0-jdk8-SNAPSHOT</agentscope.version>
     </properties>
 
     <dependencies>
+        <dependency>
+            <groupId>cn.iocoder.agentscope</groupId>
+            <artifactId>agentscope-harness</artifactId>
+            <version>${agentscope.version}</version>
+            <optional>true</optional>
+        </dependency>
         <dependency>
             <groupId>cn.iocoder.spring-ai</groupId>
             <artifactId>spring-ai-mcp-core-compat</artifactId>
