@@ -1,5 +1,7 @@
 <!-- YUDAO-COMPATIBILITY-INTRO-BEGIN -->
 
+本发布标签的 Maven BOM 为 `cn.iocoder.spring-ai-alibaba:spring-ai-alibaba-bom:2.1.0.2-jdk25-preview-20261218`。
+
 Boot 4 / JDK 25 全量回归（2026-12-18）默认 29 个模块分批安装通过，2,197 项通过、347 项跳过。异步工具状态测试使用独立线程池并在每项测试后关闭，保留超时及状态清理断言。校准空缓存计数序列化预期，验证 PostgreSQL 与 Oracle 存储。Oracle 测试可用 `-Dtest.oracle.dataVolume` 指定独立测试卷。
 
 同步上游 `9e9d9b076`，开发分支依赖 Spring AI `2.1.2-jdk25-SNAPSHOT`。新增 Durable starter，Admin Start 使用同分支的 Observation 扩展。
