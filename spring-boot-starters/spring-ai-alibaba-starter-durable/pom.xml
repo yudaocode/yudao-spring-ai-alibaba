@@ -51,7 +51,7 @@
     </scm>
 
     <properties>
-        <agentscope.durable.version>2.1.0-SNAPSHOT</agentscope.durable.version>
+        <agentscope.durable.version>2.1.0-preview-20261218</agentscope.durable.version>
     </properties>
 
     <dependencies>
